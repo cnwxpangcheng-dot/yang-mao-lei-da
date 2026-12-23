@@ -75,7 +75,7 @@ a{color:#0a7a4b}
 </style></head><body><div class="wrap">
 <header>
  <div class="logo"><div class="ic">◎</div><div><h1>羊毛雷达 <small>Freebie Radar</small></h1>
- <div class="sub">每天北京时间 08:00、20:00 全量巡检 · 10:30、16:30 外卖团购餐点巡检 · 每天最多推荐 5 条 · 非实时监控<br>优先中国大陆普通用户可参与、真正免费/低门槛活动；海外活动单独标注，未核实内容单独标注。</div></div></div>
+ <div class="sub">每天北京时间 08:00、20:00 全量巡检 · 10:30、16:30 外卖团购餐点巡检 · 每天最多推荐 5 条 · 非实时监控</div></div></div>
  <div class="patrol" id="patrol"></div>
 </header>
 <div class="stats" id="stats"></div>
@@ -83,76 +83,95 @@ a{color:#0a7a4b}
 <div class="chips" id="cats"></div>
 <div class="toolbar">
  <input type="search" id="q" placeholder="搜索产品、品牌、关键词">
- <select id="fType"><option value="">全部类型</option></select>
- <select id="fRegion"><option value="">全部地区</option><option value="mainland">大陆可参与</option><option value="global">全球可参与</option><option value="overseas">海外活动</option></select>
- <select id="fVerify"><option value="">全部核实状态</option><option value="official_verified">官方已核实</option><option value="pending_official">待官方复核</option><option value="unverified">未核实线索</option></select>
- <select id="sort"><option value="score">按价值评分</option><option value="deadline">按截止时间</option><option value="newest">按最新发现</option><option value="updated">按最近更新</option></select>
+ <label style="font-size:14px;color:#40534a"><input type="checkbox" id="onlyVerified"> 只看官方已核实</label>
 </div>
+<div class="chips" id="types"></div>
+<div id="toast" style="display:none;background:#e3f6ea;border:1px solid #a9dfbc;color:#065f46;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" style="display:none">没有符合条件的福利。巡检每天 08:00、10:30、16:30、20:00 进行，有达标新福利会自动出现在这里。</div>
 
-<section class="panel" id="trialsPanel"><h2>已领取试用 / 到期提醒</h2>
-<div class="desc">领取免费试用或会员后在这里登记续费日，提前 24 小时提醒取消，防自动扣费。记录保存在本机浏览器。</div>
+<section class="panel" id="trialsPanel"><h2>🔔 我的到期提醒</h2>
+<div class="desc">记录已领取的试用会员，防自动扣费；24 小时内到期会醒目提示。</div>
 <div id="trials"></div>
+<p><button class="btn small" onclick="toggleTrialForm()">+ 添加已领取试用</button></p>
+<div id="trialForm" style="display:none">
 <div class="form">
- <label>产品名称<input id="tName" placeholder="如：某某会员试用"></label>
+ <label>产品名称 *<input id="tName" placeholder="如：某 AI 会员试用"></label>
  <label>领取日期<input id="tStart" type="date"></label>
- <label>自动续费 / 取消截止日期<input id="tRenew" type="date"></label>
- <label>备注<input id="tNote" placeholder="取消入口、金额等"></label>
+ <label>自动续费日期<input id="tRenew" type="date"></label>
+ <label>取消期限<input id="tCancel" type="date"></label>
+ <label>备注<input id="tNote" placeholder="如：在 App 设置里取消订阅"></label>
 </div>
-<p><button class="btn small" onclick="addTrial()">添加试用记录</button></p></section>
+<p><button class="btn small" onclick="addTrial()">保存提醒</button> <button class="btn small white" onclick="toggleTrialForm()">取消</button></p></div></section>
 
-<section class="panel" id="watchPanel"><h2>关注清单</h2>
-<div class="desc">添加关注关键词（如某软件、某 AI 会员、话费），巡检时优先匹配。保存在本机浏览器。</div>
-<div class="watch" id="watchlist"></div>
-<div class="toolbar"><input type="search" id="wInput" placeholder="输入关注关键词，如：话费 / AI会员 / 某软件">
-<button class="btn small" onclick="addWatch()">添加关注</button></div></section>
+<section class="panel" id="watchPanel"><h2>👁 关注清单</h2>
+<div class="desc">想盯的关键词/产品（如某软件、某 AI 会员、话费），巡检时优先匹配。</div>
+<div class="toolbar"><input type="search" id="wInput" placeholder="如：ChatGPT、话费、Notion">
+<button class="btn small" onclick="addWatch()">添加</button></div>
+<div id="watchlist" style="margin-top:12px"></div></section>
 
-<section class="panel" id="prefPanel"><h2>偏好设置</h2>
-<div class="desc">巡检按这些偏好筛选：地区、平台、已有会员、感兴趣类别。修改保存在本机浏览器。</div>
+<section class="panel" id="prefPanel"><h2>🤖 我的偏好</h2>
+<div class="desc">巡检按这里筛选：优先你能参与、感兴趣的福利。</div>
+<div id="prefView" style="font-size:14px;line-height:1.9"></div>
+<p><button class="btn small white" onclick="togglePrefEdit()">✎ 编辑偏好</button></p>
+<div id="prefForm" style="display:none">
 <div class="form">
- <label>地区<textarea id="pRegion" rows="2"></textarea></label>
- <label>平台偏好<textarea id="pPlatforms" rows="3"></textarea></label>
- <label>已有会员<textarea id="pMemberships" rows="2"></textarea></label>
- <label>感兴趣类别<textarea id="pInterests" rows="2"></textarea></label>
+ <label>地区<textarea id="pRegion" rows="2" placeholder="如：无锡 / 杭州"></textarea></label>
+ <label>平台偏好<textarea id="pPlatforms" rows="3" placeholder="如：不挑平台，哪个便宜用哪个；抖省省在用"></textarea></label>
+ <label>已有会员<textarea id="pMemberships" rows="2" placeholder="如：无付费会员（会员专享活动直接过滤）"></textarea></label>
+ <label>感兴趣类别<textarea id="pInterests" rows="2" placeholder="如：AI额度、免费游戏、话费红包"></textarea></label>
 </div>
-<p><button class="btn small" onclick="savePrefs()">保存偏好</button> <span id="prefMsg" style="color:#0a7a4b;font-size:14px"></span></p></section>
+<p><button class="btn small" onclick="savePrefs()">保存偏好</button> <button class="btn small white" onclick="togglePrefEdit()">取消</button> <span id="prefMsg" style="color:#0a7a4b;font-size:14px"></span></p></div></section>
 
 <section class="panel"><h2>信息源状态</h2>
-<div class="desc">可信度分级：官方源 / 聚合源 / 社区线索 / 开发者参考。聚合与社区线索必须回官方二次核实，未核实内容单独标注。</div>
+<div class="desc">按可信度分级：官方源 &gt; 聚合源 &gt; 社区线索；社区与聚合条目必须回官方核实。</div>
 <div class="kv" id="sources"></div></section>
 
-<section class="panel"><h2>巡检日志</h2>
-<div class="desc">每轮巡检的时间、发现与推荐条数、过滤原因。</div>
+<section class="panel"><h2>🔧 开源工具评估</h2>
+<div class="desc">评估过但未部署的原因如实记录；当前用 Muse 原生巡检 + 本页面。</div>
+<div class="kv">
+ <div class="item"><b>ZiChuanLan / freebie-radar</b> <span class="tags"><span>MIT</span><span class="risk">未部署</span></span><br>功能最接近本系统：多源采集 + AI 分级 + 推送。但需自托管 Docker 与管理员令牌，AI 审核与 Telegram 推送需另配密钥，维护成本高于当前 Muse 原生巡检 + Space 方案。</div>
+ <div class="item"><b>dgtlmoon / changedetection.io</b> <span class="tags"><span>Apache-2.0</span><span class="risk">未部署</span></span><br>适合盯单个网页变化/价格，语义筛选弱，需自托管。当前方案由巡检代理直接核实语义内容，暂不需要。</div>
+ <div class="item"><b>第三个开源工具</b> <span class="tags"><span>—</span><span class="risk">待用户确认后再评估</span></span><br>本次未安装、未采用。是否继续评估由你确认后再进行。</div>
+</div></section>
+
+<section class="panel"><h2>📅 巡检说明</h2>
+<div class="desc" id="patrolDesc"></div>
+<div class="kv">
+ <div class="item">监控范围：AI 会员与免费额度、软件限免与兑换码、免费游戏、VPS/域名/云服务、购物优惠与生活福利。</div>
+ <div class="item">优先真正免费、无需绑卡、老用户可领、门槛低、价值高的活动；剔除重复、过期、虚假与诱导推广。</div>
+ <div class="item">严格区分永久免费、限时免费、免费试用、免费额度、付费优惠；海外活动单独分类，未核实内容单独标注。</div>
+ <div class="item">未经你的明确授权，不登录账号、不提交个人信息、不支付、不下单、不绑卡。</div>
+ <div class="item">已过期条目自动移入「历史区」，不与在架福利混排。</div>
+ <div class="item">10:30、16:30 餐点巡检专查外卖团购：不挑平台，抖省省、美团、饿了么、京东秒送、大众点评及新平台活动都看，按实际到手价和节省金额排序，哪个便宜推哪个（新平台会标注是否需下载新 App / 注册新账号）；只推无锡、杭州本地与全国活动，需付费会员才能参与的直接过滤。</div>
+</div>
+<h3 style="margin:20px 0 4px">最近巡检日志</h3>
 <div id="logs"></div></section>
 
-<section class="panel"><h2>开源工具评估</h2>
-<div class="desc">搭建时评估过的开源方案与采用结论。</div>
-<div class="kv">
- <div class="item"><b>ZiChuanLan/freebie-radar</b><br>MIT 协议；多源采集 + AI 分级过滤 + 推送路由，最接近目标形态。未部署：需自托管 Docker、管理令牌与额外 AI/Telegram 配置，维护成本高于 Muse 原生巡检 + 雷达页面。</div>
- <div class="item"><b>dgtlmoon/changedetection.io</b><br>Apache-2.0；擅长监控指定网页变化/价格，语义福利过滤较弱，需自托管。未部署。</div>
- <div class="item"><b>gyf2026/zhao-yang-mao</b><br>抓取结果未通过安全检查，未安装、未采用，是否继续评估待确认。</div>
-</div></section>
 
-<section class="panel"><h2>巡检规则</h2><div class="kv">
- <div class="item">优先中国大陆普通用户可参与、真正免费/低门槛活动；海外活动单独标注，未核实内容单独标注。区分永久免费、限时免费、免费试用、免费额度与付费优惠。</div>
- <div class="item">购物/电商与外卖团购按实际到手价/节省金额排序，不挑平台，新平台也可关注并标注是否需下载新 App 或注册新账号；需付费会员、凑单、拉人才能便宜的不推荐。</div>
- <div class="item">无锡、杭州本地活动优先；账号专属券与个性化红包不在公开监控范围内。没有达标高价值条目时不发推荐，每天主动推荐最多 5 条。</div>
- <div class="item">未经明确授权不登录账号、不提交个人信息、不支付、不下单、不绑卡。领取试用后登记续费日，提前 24 小时提醒取消。</div>
-</div></section>
-
-<footer>羊毛雷达 Freebie Radar · 数据来自公开线报与官方页面核实，价格与截止时间以官方页面为准<br>领取前请确认金额为 0，不要误选自动续费订阅 · 本页随每轮巡检自动更新</footer>
 </div>
 <div class="modal" id="modal"><div class="box"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
 <script>
 const DASH={"deals": [{"archived": false, "benefitType": "limited_free", "brand": "Epic Games", "category": "free_game", "conditions": "Epic 账号登录后在官方页领取", "currentPrice": "免费", "deadlineAt": "2026-12-23T16:00:00.000Z", "deadlineNote": "2026-12-24 00:00（北京时间）截止，官方详情页标注 2026/12/23 UTC 16:00", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 1, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://store.epicgames.com/zh-CN/p/dungeon-clawler-e9f16f", "originalPrice": "US$14.99", "potentialCost": "无。不要购买其他内容", "recommendation": "今日最优先：截止最近，错过即恢复原价。", "region": "全球，Epic 账号地区以账号为准", "regionScope": "global", "riskTags": [], "score": 86, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 22, "reason": "限时免费，领取后归你"}, {"label": "核实状态", "max": 20, "points": 20, "reason": "官方渠道已核实"}, {"label": "地区适配", "max": 20, "points": 16, "reason": "全球可参与"}, {"label": "领取门槛", "max": 20, "points": 20, "reason": "无已知绑卡/续费/资格门槛"}, {"label": "剩余时间", "max": 15, "points": 8, "reason": "剩余不足24小时，窗口很短"}], "sourceName": "Epic 官方 + LINUX DO 福利羊毛线索", "sourceUrl": "https://store.epicgames.com/zh-CN/free-games", "steps": "打开官方详情页 → 登录 Epic 账号 → 点击获取/下单（金额应为 0）→ 入库后随时下载", "summary": "Epic 本周免费游戏，官方详情页显示 -100%，领取后永久入库。下一批为神秘游戏，名称未公布。", "title": "Epic 免费游戏《抓抓地牢》Dungeon Clawler", "verifyNote": "Epic 官方详情页核实；免费游戏页 https://store.epicgames.com/zh-CN/free-games", "verifyStatus": "official_verified"}, {"archived": false, "benefitType": "limited_free", "brand": "Three Routes", "category": "software_free", "conditions": "iPhone/iOS；下载后在 App 内领取终身 Pro，确认页须为 ¥0 再确认", "currentPrice": "终身版 ¥0.00", "deadlineAt": "2026-12-31T15:59:00.000Z", "deadlineNote": "截止 2026-12-31", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 2, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://apps.apple.com/cn/app/three-routes-%E8%B7%91%E6%AD%A5%E8%B7%AF%E7%BA%BF-%E9%AA%91%E8%A1%8C-%E5%BE%92%E6%AD%A5/id6823810305", "originalPrice": "年度版 ¥198 / 月度版 ¥38", "potentialCost": "终身版 0 元；不要误选自动续期的月/年订阅", "recommendation": "真正免费且永久使用，大陆可直接参与，门槛低。", "region": "中国大陆可参与（中国区 App Store 已核实）", "regionScope": "mainland", "riskTags": ["auto_renew"], "score": 91, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 22, "reason": "限时免费，领取后归你"}, {"label": "核实状态", "max": 20, "points": 20, "reason": "官方渠道已核实"}, {"label": "地区适配", "max": 20, "points": 20, "reason": "中国大陆可参与"}, {"label": "领取门槛", "max": 20, "points": 14, "reason": "自动续费/扣费风险"}, {"label": "剩余时间", "max": 15, "points": 15, "reason": "剩余7天以上，从容领取"}], "sourceName": "App Store + Exskill 羊毛", "sourceUrl": "https://wool.exskill.com/zh", "steps": "在中国区 App Store 下载 → 打开 App 找到终身 Pro 领取入口 → 确认金额为 ¥0 后确认", "summary": "跑步/骑行/徒步路线 App，限时免费领取终身 Pro，领取后永久使用。中国区 App Store 显示终身版 ¥0.00（年度版 ¥198、月度版 ¥38）。", "title": "Three Routes 终身 Pro 限时免费领取", "verifyNote": "中国区 App Store 页面核实", "verifyStatus": "official_verified"}, {"archived": false, "benefitType": "free_quota", "brand": "阿里云百炼", "category": "ai_membership", "conditions": "实名认证；仅华北 2（北京）地域模型享有免费额度", "currentPrice": "免费额度（非永久免费）", "deadlineAt": null, "deadlineNote": "未注明领取截止；额度有效期自开通起算 90 天", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 3, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://help.aliyun.com/zh/model-studio/new-free-quota", "originalPrice": null, "potentialCost": "额度用完或到期后自动转按量付费，必须提前开启「免费额度用完即停」", "recommendation": "大陆 AI 开发刚需额度，价值实在；务必先开用完即停。", "region": "中国大陆", "regionScope": "mainland", "riskTags": ["new_user_only", "real_name", "auto_renew"], "score": 75, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 18, "reason": "免费额度，用完即止"}, {"label": "核实状态", "max": 20, "points": 20, "reason": "官方渠道已核实"}, {"label": "地区适配", "max": 20, "points": 20, "reason": "中国大陆可参与"}, {"label": "领取门槛", "max": 20, "points": 7, "reason": "仅新用户、需实名、自动续费/扣费风险"}, {"label": "剩余时间", "max": 15, "points": 10, "reason": "未注明截止时间"}], "sourceName": "阿里云帮助中心 + Exskill 羊毛", "sourceUrl": "https://help.aliyun.com/zh/model-studio/new-free-quota", "steps": "开通百炼 → 确认新人额度到账 → 立即开启「免费额度用完即停」", "summary": "首次开通自动发放各模型新人额度，通常每模型 100 万 Token，90 天有效。仅适合新用户/首次开通，老用户以控制台为准。", "title": "阿里云百炼新人免费额度", "verifyNote": "阿里云帮助中心核实", "verifyStatus": "official_verified"}, {"archived": false, "benefitType": "free_quota", "brand": "百度千帆", "category": "ai_membership", "conditions": "新用户注册并实名认证；额度仅抵扣预置模型在线推理，不抵扣批量推理", "currentPrice": "免费额度 + 20 元代金券", "deadlineAt": null, "deadlineNote": "未注明领取截止", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 4, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://console.bce.baidu.com/qianfan/overview", "originalPrice": null, "potentialCost": "额度外调用可能计费，领取前看控制台计费设置", "recommendation": "额度量大，但先在控制台复核到账与计费设置再用。", "region": "中国大陆", "regionScope": "mainland", "riskTags": ["new_user_only", "real_name", "unverified_lead"], "score": 65, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 18, "reason": "免费额度，用完即止"}, {"label": "核实状态", "max": 20, "points": 10, "reason": "引用官方原文，待官方复核"}, {"label": "地区适配", "max": 20, "points": 20, "reason": "中国大陆可参与"}, {"label": "领取门槛", "max": 20, "points": 7, "reason": "仅新用户、需实名、未核实线索"}, {"label": "剩余时间", "max": 15, "points": 10, "reason": "未注明截止时间"}], "sourceName": "Exskill 羊毛 / 赛博鸡蛋福利库", "sourceUrl": "https://wool.exskill.com/zh", "steps": "注册千帆并实名 → 在控制台确认额度与代金券到账 → 检查计费设置后再调用", "summary": "17 个指定模型各 100 万 Tokens、有效期 3 个月；另有实名认证 20 元无门槛代金券，券有效期一个月。", "title": "百度千帆新用户额度与代金券", "verifyNote": "聚合源引用官方原文，待在官方控制台复核", "verifyStatus": "pending_official"}, {"archived": false, "benefitType": "free_quota", "brand": "MoArk 模力方舟", "category": "developer", "conditions": "注册账号，使用免费体验访问令牌", "currentPrice": "每天 100 次免费调用", "deadlineAt": null, "deadlineNote": "未注明截止；免费次数每日重置", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 5, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://moark.ai/docs/appendix/qa", "originalPrice": null, "potentialCost": "超过免费次数后需购买资源包，不要自动购买", "recommendation": "每日重置的免费调用，适合日常轻量 AI 任务。", "region": "中国大陆可访问，账号资格以官网为准", "regionScope": "mainland", "riskTags": [], "score": 88, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 18, "reason": "免费额度，用完即止"}, {"label": "核实状态", "max": 20, "points": 20, "reason": "官方渠道已核实"}, {"label": "地区适配", "max": 20, "points": 20, "reason": "中国大陆可参与"}, {"label": "领取门槛", "max": 20, "points": 20, "reason": "无已知绑卡/续费/资格门槛"}, {"label": "剩余时间", "max": 15, "points": 10, "reason": "未注明截止时间"}], "sourceName": "MoArk 官方 FAQ + Exskill 羊毛", "sourceUrl": "https://moark.ai/docs/appendix/qa", "steps": "注册 MoArk 账号 → 获取免费体验访问令牌 → 在每日 100 次内调用", "summary": "每位用户每天 100 次免费调用精选模型，每日重置。", "title": "模力方舟 MoArk 每日免费 API 调用", "verifyNote": "MoArk 官方 FAQ 核实", "verifyStatus": "official_verified"}, {"archived": false, "benefitType": "free_quota", "brand": "OpenRouter", "category": "ai_membership", "conditions": "OpenRouter 账号与 API Key", "currentPrice": "$0（:free 模型）", "deadlineAt": null, "deadlineNote": "未注明截止；免费模型名单会变化", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 6, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://openrouter.ai/collections/free-models", "originalPrice": null, "potentialCost": "免费模型本身不计费，误用付费模型会计费", "recommendation": "海外免费模型池，适合已有账号的用户；大陆资格先确认。", "region": "海外服务，中国大陆账号资格未核实", "regionScope": "overseas", "riskTags": ["overseas_unverified"], "score": 69, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 18, "reason": "免费额度，用完即止"}, {"label": "核实状态", "max": 20, "points": 20, "reason": "官方渠道已核实"}, {"label": "地区适配", "max": 20, "points": 6, "reason": "海外活动，大陆资格未核实"}, {"label": "领取门槛", "max": 20, "points": 15, "reason": "海外资格未核实"}, {"label": "剩余时间", "max": 15, "points": 10, "reason": "未注明截止时间"}], "sourceName": "OpenRouter 官方", "sourceUrl": "https://openrouter.ai/collections/free-models", "steps": "注册 OpenRouter → 创建 API Key → 只调用带 :free 后缀的模型", "summary": "标 :free 的模型 $0 输入/输出价格，限速 20 次/分钟、50 次/天；购买过 10 美元额度后上限升至 1000 次/天，但不要为了提额购买。", "title": "OpenRouter 免费模型（:free）", "verifyNote": "OpenRouter 官方核实；地区资格未核实，单独归入海外", "verifyStatus": "official_verified"}, {"archived": false, "benefitType": "limited_free", "brand": "Leawo", "category": "software_free", "conditions": "官网填姓名邮箱，选 Windows/Mac 领码", "currentPrice": "免费 1 年（未核实）", "deadlineAt": "2027-01-14T15:59:00.000Z", "deadlineNote": "2027-01-15 前领取（聚合源标注）", "expired": false, "favorite": false, "feedback": null, "firstSeenAt": "2026-12-23T00:39:00.000Z", "id": 7, "lastUpdatedAt": "2026-12-23T00:46:38.617Z", "officialUrl": "https://taofai.com/en/deals/leawo-dvd-ripper-christmas-giveaway", "originalPrice": "US$29.95", "potentialCost": "未核实；提交邮箱前看清是否自动续费", "recommendation": "未核实线索：确有 DVD 转录需求再考虑，先核实续费条款。", "region": "全球，邮箱必填", "regionScope": "global", "riskTags": ["unverified_lead"], "score": 71, "scoreBreakdown": [{"label": "免费程度", "max": 25, "points": 22, "reason": "限时免费，领取后归你"}, {"label": "核实状态", "max": 20, "points": 4, "reason": "未核实线索"}, {"label": "地区适配", "max": 20, "points": 16, "reason": "全球可参与"}, {"label": "领取门槛", "max": 20, "points": 14, "reason": "未核实线索"}, {"label": "剩余时间", "max": 15, "points": 15, "reason": "剩余7天以上，从容领取"}], "sourceName": "Exskill 羊毛", "sourceUrl": "https://wool.exskill.com/zh", "steps": "打开来源页 → 按指引到官网填姓名邮箱领码 → 5 天内激活；提交邮箱前看清是否自动续费", "summary": "原价 US$29.95，圣诞活动免费 1 年许可证，领码后 5 天内激活。", "title": "Leawo DVD Ripper 1 年许可证（圣诞活动）", "verifyNote": "聚合源线索，未经官方核实", "verifyStatus": "unverified"}], "logs": [{"foundCount": 0, "id": 2, "patrolledAt": "2026-12-23T02:30:00.000Z", "recommendedCount": 0, "summary": "午餐餐点巡检（只查外卖团购）：线报酷为主，Exskill、LINUX DO补充。今日已主动推荐5条达全天上限，本轮推荐额度0。候选均不达标/未核实：菜鸟同城闪送20元免单券、霸王茶姬买一送一22元、书亦10:30口令均缺适用城市/期限/门槛/退款的官方核实；美团卷包需付费、瑞幸/建行会员为抽奖、美团/淘宝闪购口令文为推广且面额随机，均过滤。无达标条目，未写入购物优惠，未发消息。"}, {"foundCount": 7, "id": 1, "patrolledAt": "2026-12-23T00:39:00.000Z", "recommendedCount": 5, "summary": "首次巡检：核实 6 个信息源，写入 7 条福利（官方已核实 5 条、其中海外 1 条，待官方复核 1 条，未核实线索 1 条）。线报酷今早以购物好价为主，未筛出达到高价值门槛且价格可核实的条目。"}], "preferences": {"interests": "购物与电商平台羊毛、外卖与团购羊毛（无锡、杭州本地活动优先），只看便宜与否", "memberships": "无任何付费会员；需付费会员才能参与的活动直接过滤", "platforms": "不挑平台，哪个便宜用哪个；抖省省在用，美团、饿了么、京东秒送、大众点评及新平台活动都可关注，按实际到手价/节省金额排序，不做平台优先", "region": "中国大陆 · 江苏无锡 / 浙江杭州"}, "serverNow": "2026-12-23T06:16:44.996Z", "sources": [{"checkedAt": "2026-12-23T00:39:00.000Z", "id": 1, "name": "Exskill 羊毛", "note": "AI 会员、API 额度、开发者福利聚合；条目仍逐条回官方核实。", "status": "可访问，更新至 2026-12-22 晚", "tier": "aggregator", "url": "https://wool.exskill.com/zh"}, {"checkedAt": "2026-12-23T00:39:00.000Z", "id": 2, "name": "LINUX DO 福利羊毛", "note": "帖子多为社区线索，含推广与存疑内容，必须二次核实；账号共享/成品号类一律剔除。", "status": "可访问公开列表", "tier": "community", "url": "https://linux.do/c/welfare/36"}, {"checkedAt": "2026-12-23T00:39:00.000Z", "id": 3, "name": "线报酷", "note": "本次未筛出达到高价值门槛且价格可核实的条目；普通商品价不算福利写入。", "status": "可访问；今早以购物好价为主", "tier": "aggregator", "url": "https://new.xianbao.fun"}, {"checkedAt": "2026-12-23T00:39:00.000Z", "id": 4, "name": "OpenRouter 免费模型", "note": "免费 AI 模型及调用额度以官方页为准；大陆账号资格未核实。", "status": "可访问，官方数据", "tier": "official", "url": "https://openrouter.ai/collections/free-models"}, {"checkedAt": "2026-12-23T00:39:00.000Z", "id": 5, "name": "Free for Dev", "note": "长期免费层清单（免费层至少一年口径），作开发者参考源，不把清单条目直接当限时福利。", "status": "可访问", "tier": "reference", "url": "https://github.com/ripienaar/free-for-dev"}, {"checkedAt": "2026-12-23T00:39:00.000Z", "id": 6, "name": "Epic 免费游戏", "note": "每周免费游戏以 Epic 官方页为准。", "status": "可访问，官方已核实当前游戏", "tier": "official", "url": "https://store.epicgames.com/zh-CN/free-games"}], "trials": [], "watchlist": []};
 const DEALS=DASH.deals;
-const CAT={ai_membership:"AI会员/额度",free_game:"免费游戏",software_free:"软件限免",developer:"开发者福利",shopping:"购物优惠",food_delivery:"外卖团购",cloud:"云服务/VPS",other:"其他福利"};
-const TYPE={limited_free:"限时免费",permanent_free:"永久免费",free_trial:"免费试用",free_quota:"免费额度",discount:"付费优惠",red_packet:"红包/优惠券"};
+// 五维评分前端实时计算（与原版服务端公式一致）
+function computeScore(d){const free={permanent_free:[25,"永久免费"],limited_free:[22,"限时免费，领取后归你"],free_quota:[18,"免费额度，用完即止"],free_trial:[12,"免费试用，到期需处理"],paid_discount:[8,"付费优惠，仍需花钱"]}[d.benefitType]||[8,""];
+ const ver={official_verified:[20,"官方渠道已核实"],pending_official:[10,"引用官方原文，待官方复核"],unverified:[4,"未核实线索"],expired:[0,"已过期"]}[d.verifyStatus]||[4,"未核实线索"];
+ const reg={mainland:[20,"中国大陆可参与"],global:[16,"全球可参与"],overseas:[6,"海外活动，大陆资格未核实"]}[d.regionScope]||[8,"地区未注明"];
+ const ded={need_bind_card:8,auto_renew:6,unverified_lead:6,overseas_unverified:5,new_user_only:4,real_name:3};
+ const risks=d.riskTags||[];const thr=Math.max(0,20-risks.reduce((a,r)=>a+(ded[r]||0),0));
+ let rem;const ms=d.deadlineAt?new Date(d.deadlineAt)-Date.now():null;
+ if(ms===null)rem=[10,"未注明截止时间"];else if(ms<=0)rem=[0,"已截止"];else if(ms>7*86400000)rem=[15,"剩余7天以上，从容领取"];else if(ms>=86400000)rem=[12,"剩余1–7天"];else rem=[8,"剩余不足24小时，窗口很短"];
+ const bd=[["免费程度",free[0],25,free[1]],["核实状态",ver[0],20,ver[1]],["地区适配",reg[0],20,reg[1]],["领取门槛",thr,20,risks.length?risks.map(r=>({need_bind_card:"需绑卡",auto_renew:"自动续费/扣费风险",new_user_only:"仅新用户",real_name:"需实名",overseas_unverified:"海外资格未核实",unverified_lead:"未核实线索"}[r]||r)).join("、"):"无已知绑卡/续费/资格门槛"],["剩余时间",rem[0],15,rem[1]]];
+ d.scoreBreakdown=bd.map(x=>({label:x[0],points:x[1],max:x[2],reason:x[3]}));
+ d.score=bd.reduce((a,x)=>a+x[1],0);return d}
+DEALS.forEach(computeScore);
+const CAT={ai_membership:"AI会员/额度",free_game:"免费游戏",software_free:"软件限免",developer:"开发者福利",shopping:"购物优惠",life:"生活福利",other:"其他福利"};
+const TYPE={permanent_free:"永久免费",limited_free:"限时免费",free_trial:"免费试用",free_quota:"免费额度",paid_discount:"付费优惠"};
 const VERIFY={official_verified:"官方已核实",pending_official:"待官方复核",unverified:"未核实线索"};
 const REGION={mainland:"大陆可参与",global:"全球可参与",overseas:"海外活动"};
-const RISK={auto_renew:"自动续费/扣费风险",new_user_only:"仅新用户",real_name:"需实名",unverified_lead:"未核实线索",overseas_unverified:"海外资格未核实",card_binding:"需绑卡",paid_membership:"需付费会员"};
-const TIER={official:"官方源",aggregator:"聚合源",community:"社区线索",reference:"开发者参考"};
+const RISK={need_bind_card:"需绑卡",auto_renew:"自动续费/扣费风险",new_user_only:"仅新用户",real_name:"需实名",overseas_unverified:"海外资格未核实",unverified_lead:"未核实线索"};
+const TIER={official:"官方源",aggregator:"聚合源",community:"社区线索",reference:"参考清单"};
 const CATS=[["all","全部福利"],["today","今日新增"],["expiring","即将截止"],["hot","热门推荐"],["ai_membership","AI会员"],["free_game","免费游戏"],["software_free","软件限免"],["developer","开发者福利"],["shopping","购物优惠"],["overseas","海外活动"],["fav","我的收藏"],["history","历史区"]];
 let cat="all";
 let favs=JSON.parse(localStorage.getItem("yl_favs")||"null")||DEALS.filter(d=>d.favorite).map(d=>d.id);
@@ -166,7 +185,9 @@ const topDeal=active.find(d=>d.score===topScore);
 const hero=active.filter(d=>d.deadlineAt).sort((a,b)=>new Date(a.deadlineAt)-new Date(b.deadlineAt))[0]||topDeal;
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function fmt(iso){if(!iso)return"";const d=new Date(iso);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
-function remain(d){if(!d.deadlineAt)return d.deadlineNote||"未注明截止";const ms=new Date(d.deadlineAt)-Date.now();if(ms<=0)return"已截止 · "+(d.deadlineNote||"");const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);if(h>=48)return"还剩 "+Math.floor(h/24)+" 天 "+(h%24)+" 小时 · "+(d.deadlineNote||"");return"还剩 "+h+" 小时 "+m+" 分 · "+(d.deadlineNote||"")}
+function countdown(d){if(!d.deadlineAt)return"";const ms=new Date(d.deadlineAt)-Date.now();if(ms<=0)return"已截止";const sec=Math.floor(ms/1000),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
+ if(h>=24)return"还剩 "+Math.floor(h/24)+" 天 "+(h%24)+" 小时";if(h>=1)return"还剩 "+h+" 小时 "+m+" 分";return"还剩 "+m+" 分 "+(sec%60)+" 秒"}
+function remain(d){if(!d.deadlineAt)return d.deadlineNote||"未注明截止时间";if(new Date(d.deadlineAt)<=Date.now())return"已截止 · 在历史区";return countdown(d)+" · "+fmt(d.deadlineAt)+" 截止"}
 // 巡检状态：上次=最新日志，下次=按固定班次推算
 (function(){const last=DASH.logs&&DASH.logs[0]?fmt(DASH.logs[0].patrolledAt):"—";
  const slots=[[8,0,"全量巡检"],[10,30,"外卖团购"],[16,30,"外卖团购"],[20,0,"全量巡检"]];
@@ -178,108 +199,131 @@ function remain(d){if(!d.deadlineAt)return d.deadlineNote||"未注明截止";con
 (function(){const today=new Date().toDateString();
  const todayNew=active.filter(d=>new Date(d.firstSeenAt).toDateString()===today).length;
  const urgent=active.filter(d=>d.deadlineAt&&(new Date(d.deadlineAt)-Date.now())<86400000&&(new Date(d.deadlineAt)-Date.now())>0).length;
- document.getElementById("stats").innerHTML=[["在架福利",active.length],["今日新增",todayNew],["24 小时内截止",urgent],["我的到期提醒",trials.length]].map(x=>`<div class="stat"><div class="t">${x[0]}</div><div class="n">${x[1]}</div></div>`).join("");})();
+ document.getElementById("stats").innerHTML=[["在架福利",active.length],["今日新增",todayNew],["24小时内截止",urgent],["我的到期提醒",trials.length]].map(x=>`<div class="stat"><div class="t">${x[0]}</div><div class="n">${x[1]}</div></div>`).join("");})();
 // hero
-if(hero){document.getElementById("hero").innerHTML=
- `<div class="tags"><span>最紧急 · 先领这个</span><span>${TYPE[hero.benefitType]||hero.benefitType}</span><span>${VERIFY[hero.verifyStatus]||hero.verifyStatus}</span><span>${REGION[hero.regionScope]||""}</span></div>
+if(hero){const why=hero.deadlineAt?`为什么它置顶：置顶按截止时间排，这是当前最先截止的一条（${countdown(hero)}），错过就没了，所以先领它。价值评分看的是划算程度，本条 ${hero.score} 分${topDeal&&topDeal.id!==hero.id?`；当前最高分是「${esc(topDeal.title)}」${topScore} 分，已在下方卡片加金色「价值最高」标记，它不那么赶，可以慢慢领`:""}。`:`为什么它置顶：当前没有带明确截止时间的福利，所以按价值评分排，本条是最高分（${hero.score} 分）。`;
+ document.getElementById("hero").innerHTML=
+ `<div class="tags"><span>⏰ 最紧急 · 先领这个</span><span>${TYPE[hero.benefitType]||hero.benefitType}</span><span>${VERIFY[hero.verifyStatus]||hero.verifyStatus}</span>${hero.score===topScore?`<span>🏆 价值最高 · ${hero.score} 分</span>`:""}${hero.regionScope==="overseas"?'<span>海外活动</span>':""}${(hero.riskTags||[]).map(r=>`<span>⚠ ${RISK[r]||r}</span>`).join("")}</div>
   <h2>${esc(hero.title)}</h2><p>${esc(hero.summary)}</p>
-  <div class="why">为什么它置顶：置顶按截止时间排，这是当前最先截止的一条（${remain(hero)}），错过就没了，所以先领它。价值评分看划算程度，本条 ${hero.score} 分${topDeal&&topDeal.id!==hero.id?`；当前最高分是 ${esc(topDeal.brand)} ${topScore} 分，已在下方加「价值最高」标记，可以慢慢领`:"，它同时也是当前最高分"}。</div>
-  <div class="row"><div class="price">${esc(hero.currentPrice)} ${hero.originalPrice?`<s>${esc(hero.originalPrice)}</s>`:""}</div>
-  <div class="count">${remain(hero)}</div><div class="scorebig">${hero.score} <small>/ 100</small></div></div>
+  <div class="why">${why}</div>
+  <div class="row"><div><div style="color:#bfe6cf;font-size:13px">现价</div><div class="price">${esc(hero.currentPrice)} ${hero.originalPrice?`<s>${esc(hero.originalPrice)}</s>`:""}</div></div>
+  <div><div style="color:#bfe6cf;font-size:13px">截止倒计时</div><div class="count" data-cd="${hero.id}">${countdown(hero)||"未注明截止"}</div><div style="color:#d7f0e1;font-size:13px">${hero.deadlineAt?fmt(hero.deadlineAt)+"（北京时间）截止":esc(hero.deadlineNote||"")}</div></div>
+  <div><div style="color:#bfe6cf;font-size:13px">价值评分</div><div class="scorebig">${hero.score} <small>/ 100</small></div></div></div>
   <div class="row"><a class="btn" href="${esc(hero.officialUrl)}" target="_blank" rel="noopener">去官方领取 ↗</a>
-  <button class="btn ghost" onclick="openModal(${hero.id})">查看详情</button></div>`;}
+  <button class="btn ghost" onclick="openModal(${hero.id})">查看详情</button></div>`;
+ setInterval(()=>{document.querySelectorAll("[data-cd]").forEach(e=>{const d=DEALS.find(x=>x.id==e.dataset.cd);if(d)e.textContent=countdown(d)})},1000);}
+else document.getElementById("hero").innerHTML="<h2>雷达暂未发现福利</h2><p>下一次巡检见右上角（北京时间），有高价值福利会出现在这里。</p>";
 // 分类 chips + 类型筛选
 document.getElementById("cats").innerHTML=CATS.map(([k,n])=>`<button class="chip ${k===cat?"on":""}" data-cat="${k}">${n}</button>`).join("");
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));render()});
-document.getElementById("fType").innerHTML='<option value="">全部类型</option>'+Object.entries(TYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
-["q","fType","fRegion","fVerify","sort"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+let fType="";
+document.getElementById("types").innerHTML=[["","全部类型"],...Object.entries(TYPE)].map(([k,v])=>`<button class="chip ${k===""?"on":""}" data-type="${k}">${v}</button>`).join("");
+document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{fType=b.dataset.type;document.querySelectorAll("[data-type]").forEach(x=>x.classList.toggle("on",x===b));render()});
+["q","onlyVerified"].forEach(id=>document.getElementById(id).addEventListener("input",render));
 function initials(b){return b.replace(/[^A-Za-z\u4e00-\u9fa5]/g,"").slice(0,2).toUpperCase()}
 function card(d){const fb=feedback[d.id]||d.feedback;
- return `<div class="card ${d.score===topScore&&!d.archived?"top":""}">
+ return `<div class="card ${d.score===topScore&&!d.archived?"top":""}" style="${d.expired?"opacity:.6":""}">
   <div class="head"><div class="avatar">${initials(d.brand)}</div>
-   <div style="flex:1"><h3>${esc(d.title)}</h3><div class="meta">${esc(d.brand)} · ${CAT[d.category]||d.category} · 更新 ${fmt(d.lastUpdatedAt)} · 首次发现 ${fmt(d.firstSeenAt)}</div></div>
+   <div style="flex:1"><h3>${esc(d.title)}</h3><div class="meta">${esc(d.brand)} · ${CAT[d.category]||d.category} · 更新 ${fmt(d.lastUpdatedAt)}</div></div>
    <button class="fav ${favs.includes(d.id)?"on":""}" title="收藏" onclick="toggleFav(${d.id})">${favs.includes(d.id)?"♥":"♡"}</button></div>
-  <div class="tags">${d.score===topScore&&!d.archived?`<span class="gold">价值最高 · ${d.score} 分</span>`:""}<span>${TYPE[d.benefitType]||d.benefitType}</span><span>✓ ${VERIFY[d.verifyStatus]||d.verifyStatus}</span><span>${REGION[d.regionScope]||""}</span>${(d.riskTags||[]).map(r=>`<span class="risk">⚠ ${RISK[r]||r}</span>`).join("")}${d.expired?'<span class="warn">已过期</span>':""}${d.archived?'<span class="warn">已归档</span>':""}</div>
+  <div class="tags">${d.score===topScore&&!d.archived?`<span class="gold">🏆 价值最高 · ${d.score} 分</span>`:""}<span>${TYPE[d.benefitType]||d.benefitType}</span><span>✓ ${VERIFY[d.verifyStatus]||d.verifyStatus}</span><span>${REGION[d.regionScope]||""}</span>${(d.riskTags||[]).map(r=>`<span class="risk">⚠ ${RISK[r]||r}</span>`).join("")}${d.expired?'<span class="warn">已过期</span>':""}${fb?`<span style="background:#dbeafe;color:#1e40af;border-color:#a9c6f5">${{claimed:"已领取",not_interested:"不感兴趣",link_dead:"已反馈链接失效"}[fb]||fb}</span>`:""}</div>
   <div class="summary">${esc(d.summary)}</div>
   <div class="cur">${esc(d.currentPrice)} ${d.originalPrice?`<s>${esc(d.originalPrice)}</s>`:""}</div>
   <div class="dl ${d.deadlineAt&&(new Date(d.deadlineAt)-Date.now())<86400000&&(new Date(d.deadlineAt)-Date.now())>0?"urgent":""}">${remain(d)}</div>
   <button class="scorebtn" onclick="toggleBreak(${d.id})">★ ${d.score} 分 · 依据 ▾</button>
-  <div class="breakdown" id="bd-${d.id}">${(d.scoreBreakdown||[]).map(b=>`${esc(b.label)}：${b.points}/${b.max} — ${esc(b.reason)}`).join("<br>")}</div>
+  <div class="breakdown" id="bd-${d.id}">${(d.scoreBreakdown||[]).map(b=>`${esc(b.label)} · ${esc(b.reason)} <b style="float:right">${b.points}/${b.max}</b><div style="background:#dcebe0;border-radius:99px;height:6px;margin:3px 0 8px"><div style="background:#079455;height:6px;border-radius:99px;width:${Math.round(b.points/b.max*100)}%"></div></div>`).join("")}<div style="color:#607067">评分只根据本条已记录的免费程度、核实状态、地区、风险标签与截止时间计算。</div></div>
   <div class="rec"><b>推荐：</b>${esc(d.recommendation)}</div>
   <div class="actions"><a class="btn" href="${esc(d.officialUrl)}" target="_blank" rel="noopener">官方领取 ↗</a>
   <button class="btn white" onclick="openModal(${d.id})">查看详情</button></div>
   <div class="feedback">
    <button class="${fb==="claimed"?"on":""}" onclick="setFb(${d.id},'claimed',this)">✓ 已领取</button>
-   <button class="${fb==="not_interested"?"on":""}" onclick="setFb(${d.id},'not_interested',this)">不感兴趣</button>
-   <button class="${fb==="link_dead"?"on":""}" onclick="setFb(${d.id},'link_dead',this)">链接失效/已过期</button></div>
+   <button class="${fb==="not_interested"?"on":""}" onclick="setFb(${d.id},'not_interested',this)">👎 不感兴趣</button>
+   <button class="${fb==="link_dead"?"on":""}" onclick="setFb(${d.id},'link_dead',this)">⚠ 链接失效/已过期</button></div>
  </div>`}
 function render(){
- const q=document.getElementById("q").value.trim(),ft=document.getElementById("fType").value,fr=document.getElementById("fRegion").value,fv=document.getElementById("fVerify").value,sort=document.getElementById("sort").value;
- const today=new Date().toDateString();
+ const q=document.getElementById("q").value.trim().toLowerCase(),ov=document.getElementById("onlyVerified").checked;
+ const bjToday=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Shanghai"})).toDateString();
  let list=DEALS.filter(d=>{
-   if(cat==="history"){if(!(d.archived||d.expired))return false}
-   else if(d.archived||d.expired)return false;
-   if(cat==="fav"&&!favs.includes(d.id))return false;
-   if(cat==="today"&&new Date(d.firstSeenAt).toDateString()!==today)return false;
-   if(cat==="expiring"&&!(d.deadlineAt&&(new Date(d.deadlineAt)-Date.now())<72*3600000&&(new Date(d.deadlineAt)-Date.now())>0))return false;
-   if(cat==="hot"&&d.score<80)return false;
+   const expired=d.expired||d.verifyStatus==="expired"||(d.deadlineAt&&new Date(d.deadlineAt)<=Date.now());
+   if(cat==="history"){if(!(d.archived||expired))return false}
+   else if(cat==="fav"){if(!favs.includes(d.id))return false}
+   else if(d.archived||expired)return false;
+   if(cat==="today"&&new Date(new Date(d.firstSeenAt).toLocaleString("en-US",{timeZone:"Asia/Shanghai"})).toDateString()!==bjToday)return false;
+   if(cat==="expiring"&&!d.deadlineAt)return false;
    if(cat==="overseas"&&d.regionScope!=="overseas")return false;
    if(CAT[cat]&&d.category!==cat)return false;
-   if(ft&&d.benefitType!==ft)return false;
-   if(fr&&d.regionScope!==fr)return false;
-   if(fv&&d.verifyStatus!==fv)return false;
-   if(q&&!(d.title+d.brand+d.summary+d.recommendation).includes(q))return false;
+   if(fType&&d.benefitType!==fType)return false;
+   if(ov&&d.verifyStatus!=="official_verified")return false;
+   if(q&&!(d.title+d.brand+d.summary+(CAT[d.category]||"")).toLowerCase().includes(q))return false;
    return true});
- if(sort==="score")list.sort((a,b)=>b.score-a.score);
- if(sort==="deadline")list.sort((a,b)=>(a.deadlineAt?new Date(a.deadlineAt):new Date(8640000000000000))-(b.deadlineAt?new Date(b.deadlineAt):new Date(8640000000000000)));
- if(sort==="newest")list.sort((a,b)=>new Date(b.firstSeenAt)-new Date(a.firstSeenAt));
- if(sort==="updated")list.sort((a,b)=>new Date(b.lastUpdatedAt)-new Date(a.lastUpdatedAt));
- document.getElementById("empty").style.display=list.length?"none":"block";
+ if(cat==="expiring")list.sort((a,b)=>new Date(a.deadlineAt)-new Date(b.deadlineAt));
+ else list.sort((a,b)=>b.score-a.score);
+ if(cat==="hot")list=list.slice(0,6);
+ const emptyMsg={history:"历史区暂无过期条目",fav:"还没有收藏的福利",shopping:"暂无达到门槛的购物优惠<br>普通商品降价不算福利；只有价格可核实、真正划算的活动才会写入。每天 08:00、20:00 全量巡检，10:30、16:30 查外卖团购。"}[cat]||"这个分类下暂无福利<br>每天北京时间 08:00、20:00 全量巡检，10:30、16:30 外卖团购餐点巡检；有符合条件的福利会出现在这里。";
+ const em=document.getElementById("empty");em.innerHTML=emptyMsg;em.style.display=list.length?"none":"block";
  document.getElementById("grid").innerHTML=list.map(card).join("");
 }
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem("yl_favs",JSON.stringify(favs));render()}
 function toggleBreak(id){const e=document.getElementById("bd-"+id);e.style.display=e.style.display==="block"?"none":"block"}
-function setFb(id,v,btn){if(feedback[id]===v)delete feedback[id];else feedback[id]=v;localStorage.setItem("yl_feedback",JSON.stringify(feedback));render()}
-function openModal(id){const d=DEALS.find(x=>x.id===id);
+function setFb(id,v,btn){const d=DEALS.find(x=>x.id===id);const on=feedback[id]!==v;if(on)feedback[id]=v;else delete feedback[id];localStorage.setItem("yl_feedback",JSON.stringify(feedback));render();
+ const t=document.getElementById("toast");
+ if(on){t.textContent={claimed:`已记录「${d.title}」已领取。如有自动续费，请在下方「我的到期提醒」补上续费/取消日期。`,link_dead:"已标记链接失效/已过期，下次巡检会复核并移入历史区。",not_interested:"已记录不感兴趣，后续推荐会减少同类内容。"}[v];t.style.display="block";
+  if(v==="claimed")document.getElementById("trialsPanel").scrollIntoView({behavior:"smooth"})}else t.style.display="none"}
+function openModal(id){const d=DEALS.find(x=>x.id===id);const fb=feedback[d.id]||d.feedback;
  document.getElementById("modalBody").innerHTML=`<h2>${esc(d.title)}</h2>
- <div class="tags"><span>${TYPE[d.benefitType]||d.benefitType}</span><span>✓ ${VERIFY[d.verifyStatus]||d.verifyStatus}</span><span>${REGION[d.regionScope]||""}</span>${(d.riskTags||[]).map(r=>`<span class="risk">⚠ ${RISK[r]||r}</span>`).join("")}</div>
- <p><b>品牌：</b>${esc(d.brand)} · <b>分类：</b>${CAT[d.category]||d.category} · <b>价值评分：</b>${d.score}/100</p>
- <p><b>福利：</b>${esc(d.currentPrice)}${d.originalPrice?"（原价 "+esc(d.originalPrice)+"）":""}</p>
- <p><b>截止：</b>${remain(d)}</p>
- <p><b>地区：</b>${esc(d.region)}</p>
- <p>${esc(d.summary)}</p>
- <p><b>领取条件：</b>${esc(d.conditions)}</p>
- <p><b>领取步骤：</b>${esc(d.steps)}</p>
- <p><b>潜在成本：</b>${esc(d.potentialCost)}</p>
- <p><b>推荐理由：</b>${esc(d.recommendation)}</p>
- <p><b>评分依据：</b><br>${(d.scoreBreakdown||[]).map(b=>`${esc(b.label)}：${b.points}/${b.max} — ${esc(b.reason)}`).join("<br>")}</p>
- <p><b>核实说明：</b>${esc(d.verifyNote)}</p>
- <p><b>来源：</b>${esc(d.sourceName)}${d.sourceUrl?` · <a href="${esc(d.sourceUrl)}" target="_blank" rel="noopener">${esc(d.sourceUrl)}</a>`:""}</p>
- <p><b>首次发现：</b>${fmt(d.firstSeenAt)} · <b>最后更新：</b>${fmt(d.lastUpdatedAt)}</p>
- <p><a class="btn" href="${esc(d.officialUrl)}" target="_blank" rel="noopener">去官方领取 ↗</a></p>`;
+ <div class="meta">${esc(d.brand)} · ${CAT[d.category]||d.category}</div>
+ <div class="tags">${d.score===topScore?`<span class="gold">🏆 价值最高 · ${d.score} 分</span>`:""}<span>${TYPE[d.benefitType]||d.benefitType}</span><span>✓ ${VERIFY[d.verifyStatus]||d.verifyStatus}</span>${d.regionScope==="overseas"?'<span>海外活动</span>':""}${(d.riskTags||[]).map(r=>`<span class="risk">⚠ ${RISK[r]||r}</span>`).join("")}</div>
+ <p>${esc(d.summary)}</p><p><b>推荐理由：</b>${esc(d.recommendation)}</p>
+ <p><b>福利类型：</b>${TYPE[d.benefitType]||d.benefitType}<br><b>分类：</b>${CAT[d.category]||d.category}<br>
+ <b>价格：</b>${esc(d.currentPrice||"未注明")}${d.originalPrice?"（原价 "+esc(d.originalPrice)+"）":""}<br>
+ <b>领取条件：</b>${esc(d.conditions)}<br><b>适用地区：</b>${esc(d.region)}<br>
+ <b>截止时间：</b>${d.deadlineAt?fmt(d.deadlineAt)+"（北京时间）· "+countdown(d):"未注明"}${d.deadlineNote?" · "+esc(d.deadlineNote):""}<br>
+ <b>领取步骤：</b>${esc(d.steps)}<br><b>潜在费用：</b>${esc(d.potentialCost)}<br>
+ <b>核实状态：</b>${VERIFY[d.verifyStatus]||d.verifyStatus} · ${esc(d.verifyNote)}<br>
+ <b>来源：</b>${d.sourceUrl?`<a href="${esc(d.sourceUrl)}" target="_blank" rel="noopener">${esc(d.sourceName)}</a>`:esc(d.sourceName)}<br>
+ <b>最后更新：</b>${fmt(d.lastUpdatedAt)}（北京时间）</p>
+ <div style="background:#eef8f1;border-radius:12px;padding:12px 14px"><b>★ 价值评分 ${d.score} / 100</b><br>${(d.scoreBreakdown||[]).map(b=>`${esc(b.label)} · ${esc(b.reason)} <b style="float:right">${b.points}/${b.max}</b><div style="background:#dcebe0;border-radius:99px;height:6px;margin:3px 0 8px"><div style="background:#079455;height:6px;border-radius:99px;width:${Math.round(b.points/b.max*100)}%"></div></div>`).join("")}</div>
+ <p style="display:flex;gap:10px"><a class="btn" style="flex:1" href="${esc(d.officialUrl)}" target="_blank" rel="noopener">去官方领取 ↗</a>
+ <button class="btn white" style="flex:1" onclick="toggleFav(${d.id});openModal(${d.id})">${favs.includes(d.id)?"♥ 已收藏":"♡ 收藏"}</button></p>
+ <div class="feedback">
+  <button class="${fb==="claimed"?"on":""}" onclick="setFb(${d.id},'claimed',this);openModal(${d.id})">✓ 已领取</button>
+  <button class="${fb==="not_interested"?"on":""}" onclick="setFb(${d.id},'not_interested',this);openModal(${d.id})">👎 不感兴趣</button>
+  <button class="${fb==="link_dead"?"on":""}" onclick="setFb(${d.id},'link_dead',this);openModal(${d.id})">⚠ 链接失效/已过期</button></div>`;
  document.getElementById("modal").style.display="block"}
 function closeModal(){document.getElementById("modal").style.display="none"}
 document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 // 试用记录
+let editTrial=-1;
+function toggleTrialForm(){const f=document.getElementById("trialForm");f.style.display=f.style.display==="none"?"block":"none"}
 function renderTrials(){const el=document.getElementById("trials");
- if(!trials.length){el.innerHTML='<div class="empty" style="padding:16px 0">暂无已领取试用记录。领取免费试用后在这里登记，提前 24 小时提醒你取消。</div>';return}
- el.innerHTML=trials.map((t,i)=>{const ms=t.renewDate?new Date(t.renewDate)-Date.now():null;
+ if(!trials.length){el.innerHTML='<div class="empty" style="padding:16px 0">还没有记录。领取试用会员后点「添加记录」，填上自动续费日期和取消期限，这里会提前提醒你处理。</div>';return}
+ const sorted=trials.map((t,i)=>[t,i]).sort((a,b)=>new Date(a[0].cancelDate||a[0].renewDate||"2999-01-01")-new Date(b[0].cancelDate||b[0].renewDate||"2999-01-01"));
+ el.innerHTML=sorted.map(([t,i])=>{const due=t.cancelDate||t.renewDate;const ms=due?new Date(due)-Date.now():null;
   const warn=ms!==null&&ms<86400000;
-  return `<div class="log" style="${warn?"border-color:#c43e26":""}"><b>${esc(t.name)}</b>${t.startDate?" · 领取 "+esc(t.startDate):""}${t.renewDate?" · 续费/取消截止 "+esc(t.renewDate):""}${warn?' <span style="color:#c43e26;font-weight:700">⚠ 24 小时内到期，记得取消</span>':""}${t.note?"<br>"+esc(t.note):""} <button class="chip" onclick="delTrial(${i})">删除</button></div>`}).join("")}
-function addTrial(){const name=document.getElementById("tName").value.trim();if(!name){alert("先填产品名称");return}
- trials.push({name,startDate:document.getElementById("tStart").value,renewDate:document.getElementById("tRenew").value,note:document.getElementById("tNote").value.trim()});
- localStorage.setItem("yl_trials",JSON.stringify(trials));renderTrials();
+  return `<div class="log" style="${warn?"border-color:#c43e26;background:#fdf0ee;border-radius:0 12px 12px 0":""}"><b>${esc(t.name)}</b>${ms!==null&&ms<0?' <span style="color:#c43e26;font-weight:700">已到期，立即处理！</span>':warn?' <span style="color:#c43e26;font-weight:700">24小时内到期！</span>':""}<br>${(t.startDate||t.renewDate||t.cancelDate)?[t.startDate?"领取 "+t.startDate:"",t.renewDate?"自动续费 "+t.renewDate:"",t.cancelDate?"取消期限 "+t.cancelDate:""].filter(Boolean).join(" · "):"未填续费/取消日期，建议补上"}${t.note?"<br>"+esc(t.note):""} <button class="chip" onclick="editTrialFn(${i})">✎ 编辑</button> <button class="chip" onclick="delTrial(${i})">🗑 删除</button></div>`}).join("")}
+function addTrial(){const name=document.getElementById("tName").value.trim();if(!name){alert("请填写产品名称");return}
+ const rec={name,startDate:document.getElementById("tStart").value,renewDate:document.getElementById("tRenew").value,cancelDate:document.getElementById("tCancel").value,note:document.getElementById("tNote").value.trim()};
+ if(editTrial>=0)trials[editTrial]=rec;else trials.push(rec);editTrial=-1;
+ localStorage.setItem("yl_trials",JSON.stringify(trials));renderTrials();toggleTrialForm();
  document.getElementById("tName").value="";document.getElementById("tNote").value=""}
+function editTrialFn(i){const t=trials[i];editTrial=i;document.getElementById("tName").value=t.name||"";document.getElementById("tStart").value=t.startDate||"";document.getElementById("tRenew").value=t.renewDate||"";document.getElementById("tCancel").value=t.cancelDate||"";document.getElementById("tNote").value=t.note||"";document.getElementById("trialForm").style.display="block"}
 function delTrial(i){trials.splice(i,1);localStorage.setItem("yl_trials",JSON.stringify(trials));renderTrials()}
 // 关注清单
-function renderWatch(){document.getElementById("watchlist").innerHTML=watch.length?watch.map((w,i)=>`<span>${esc(w)} <button onclick="delWatch(${i})" title="删除">×</button></span>`).join(""):'<span style="background:none;border:0;color:#607067;padding:0">暂无关注关键词</span>'}
-function addWatch(){const v=document.getElementById("wInput").value.trim();if(!v)return;if(!watch.includes(v))watch.push(v);localStorage.setItem("yl_watch",JSON.stringify(watch));document.getElementById("wInput").value="";renderWatch()}
+function renderWatch(){const el=document.getElementById("watchlist");
+ if(!watch.length){el.innerHTML='<div class="empty" style="padding:12px 0">暂无关注关键词。添加后，命中的福利会在这里单独展示。</div>';return}
+ el.innerHTML=watch.map((w,i)=>{const hits=DEALS.filter(d=>(d.title+d.brand+d.summary).includes(w));
+  return `<div class="log"><b>${esc(w)}</b> <span class="tags"><span>${hits.length?"命中 "+hits.length+" 条":"暂未命中"}</span></span> <button class="chip" onclick="delWatch(${i})">🗑</button>${hits.map(d=>`<br><a href="#" onclick="openModal(${d.id});return false">${esc(d.title)}</a>`).join("")}</div>`}).join("")}
+function addWatch(){const v=document.getElementById("wInput").value.trim();if(!v){alert("请填写关键词");return}if(!watch.includes(v))watch.push(v);localStorage.setItem("yl_watch",JSON.stringify(watch));document.getElementById("wInput").value="";renderWatch()}
 function delWatch(i){watch.splice(i,1);localStorage.setItem("yl_watch",JSON.stringify(watch));renderWatch()}
 // 偏好
-function renderPrefs(){document.getElementById("pRegion").value=prefs.region||"";document.getElementById("pPlatforms").value=prefs.platforms||"";document.getElementById("pMemberships").value=prefs.memberships||"";document.getElementById("pInterests").value=prefs.interests||""}
-function savePrefs(){prefs={region:document.getElementById("pRegion").value,platforms:document.getElementById("pPlatforms").value,memberships:document.getElementById("pMemberships").value,interests:document.getElementById("pInterests").value};localStorage.setItem("yl_prefs",JSON.stringify(prefs));document.getElementById("prefMsg").textContent="已保存 ✓"}
+function renderPrefs(){document.getElementById("pRegion").value=prefs.region||"";document.getElementById("pPlatforms").value=prefs.platforms||"";document.getElementById("pMemberships").value=prefs.memberships||"";document.getElementById("pInterests").value=prefs.interests||"";
+ document.getElementById("prefView").innerHTML=[["地区",prefs.region],["平台偏好",prefs.platforms],["已有会员",prefs.memberships],["感兴趣类别",prefs.interests]].map(([k,v])=>`<div><b>${k}：</b>${v?esc(v):'<span style="color:#d97706">待补充</span>'}</div>`).join("")}
+function togglePrefEdit(){const f=document.getElementById("prefForm");f.style.display=f.style.display==="none"?"block":"none"}
+function savePrefs(){if(!document.getElementById("pRegion").value.trim()){alert("请填写地区");return}
+ prefs={region:document.getElementById("pRegion").value,platforms:document.getElementById("pPlatforms").value,memberships:document.getElementById("pMemberships").value,interests:document.getElementById("pInterests").value};localStorage.setItem("yl_prefs",JSON.stringify(prefs));renderPrefs();togglePrefEdit();document.getElementById("prefMsg").textContent="已保存 ✓"}
 // 信息源与日志
-document.getElementById("sources").innerHTML=(DASH.sources||[]).map(s=>`<div class="item"><b>${esc(s.name)}</b> · ${TIER[s.tier]||s.tier}<br>状态：${esc(s.status)}<br>${esc(s.note)}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a><br><span style="color:#607067">上次检查 ${fmt(s.checkedAt)}</span></div>`).join("");
-document.getElementById("logs").innerHTML=(DASH.logs||[]).map(l=>`<div class="log"><div class="lt">${fmt(l.patrolledAt)} · 发现 ${l.foundCount} 条 · 推荐 ${l.recommendedCount} 条</div>${esc(l.summary)}</div>`).join("")||'<div class="empty">暂无巡检日志</div>';
+document.getElementById("sources").innerHTML=(DASH.sources||[]).length?(DASH.sources||[]).map(s=>`<div class="item"><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b></a> <span class="tags"><span>${TIER[s.tier]||s.tier}</span></span> <span style="color:#607067">巡检 ${fmt(s.checkedAt)}</span><br>${esc(s.status)}<br>${esc(s.note)}</div>`).join(""):'<div class="empty">暂无信息源记录，下次巡检后更新。</div>';
+document.getElementById("patrolDesc").textContent="每天北京时间 08:00、20:00 全量巡检，10:30、16:30 外卖团购餐点巡检，不是实时监控；限量活动只能在巡检时发现。每天最多主动推荐 5 条高价值福利，没有值得推荐的就不发。";
+document.getElementById("logs").innerHTML=(DASH.logs||[]).length?(DASH.logs||[]).map(l=>{const d=new Date(l.patrolledAt);return `<div class="log"><div class="lt">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${fmt(l.patrolledAt).split(" ")[1]} · 发现 ${l.foundCount} 条 · 推荐 ${l.recommendedCount} 条</div>${esc(l.summary)}</div>`}).join(""):'<div class="empty">暂无巡检日志。</div>';
 render();renderTrials();renderWatch();renderPrefs();
 </script></body></html>
