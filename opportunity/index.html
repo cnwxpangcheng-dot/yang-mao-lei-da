@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>机会雷达 · 每日情报工作台</title>
+  <style>
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F2EC;
+      --ink: #18181B;
+      --ink-secondary: #3F3F46;
+      --ink-muted: #64748B;
+      --border: #E4E4DF;
+      --border-strong: #CBD5E1;
+      --accent: #1E40AF;
+      --amber-border: #B45309;
+      --amber-text: #92400E;
+      --error: #B91C1C;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    body.drawer-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border-strong);
+    }
+
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    button:focus-visible, a:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Header & Status Bar */
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .masthead-date {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stale-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border: 1px solid var(--error);
+      color: var(--error);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+    }
+
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-label {
+      color: var(--ink-muted);
+    }
+
+    .health-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 6px;
+      margin: -2px -6px;
+      border-radius: 2px;
+      text-align: left;
+    }
+
+    .health-toggle:hover {
+      background: var(--bg-subtle);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-ok {
+      background: var(--ink-secondary);
+    }
+
+    .dot-degraded {
+      background: var(--ink-muted);
+      border: 1px solid var(--ink-secondary);
+    }
+
+    .dot-failed {
+      background: var(--error);
+    }
+
+    .text-error {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .pending-btn {
+      padding: 3px 10px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pending-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Expandable panels below status bar */
+    .collapsible-panel {
+      display: none;
+      padding: 14px 16px;
+      margin-top: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .collapsible-panel.open {
+      display: block;
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px 16px;
+      margin-top: 8px;
+    }
+
+    .health-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .health-platform {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .health-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Funnel Overview Row */
+    .funnel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .funnel-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+
+    .funnel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .funnel-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .funnel-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .funnel-btn .stage-dots {
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .funnel-count {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .funnel-count.zero {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .funnel-arrow {
+      color: var(--ink-muted);
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .funnel-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Sections */
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Cards shared */
+    .card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 20px 22px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--ink-muted);
+    }
+
+    .card.is-rank-1 {
+      border-color: var(--ink-secondary);
+    }
+
+    .card.is-falsified {
+      opacity: 0.7;
+      background: var(--bg-subtle);
+    }
+
+    .card.is-falsified .card-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    /* Top 3 Specific Rows */
+    .pick-row-1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .pick-score-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rank-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .rank-1-flag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .score-big {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .score-breakdown {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-type-tag {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .pick-row-2 {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .list-card .card-title {
+      font-size: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unverified-box {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border: 1px dashed var(--amber-border);
+      color: var(--amber-text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .stage-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .stage-label.stage-s3 {
+      color: var(--accent);
+    }
+
+    .stage-label.stage-falsified {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .stage-dots {
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+
+    .cred-text {
+      color: var(--ink-secondary);
+    }
+
+    .cred-grade {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .hook-line {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .summary-line {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .redline-note {
+      margin: 6px 0 10px;
+      padding: 6px 10px;
+      border-left: 2px solid var(--error);
+      font-size: 12px;
+      color: var(--error);
+      line-height: 1.5;
+      background: var(--bg-paper);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .desire-text {
+      color: var(--ink-secondary);
+    }
+
+    .card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .bookmark-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--bg-card);
+      white-space: nowrap;
+    }
+
+    .bookmark-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .bookmark-btn.saved {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .list-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .list-score-box {
+      text-align: right;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .list-score-val {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .list-score-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .manual-tag {
+      font-size: 11px;
+      color: var(--ink-muted);
+      border: 1px solid var(--border-strong);
+      padding: 0 5px;
+    }
+
+    /* Tabs & Sort Toolbar */
+    .tabs-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+
+    .tabs-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      font-weight: 700;
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-btn.falsified-tab {
+      color: var(--ink-muted);
+    }
+
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .sort-select {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      padding: 4px 8px;
+    }
+
+    .bookmarks-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .btn-outline {
+      padding: 5px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+    }
+
+    .btn-primary {
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 20px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.28);
+      z-index: 100;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 640px;
+      max-width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg-paper);
+      border-left: 1px solid var(--border-strong);
+      z-index: 101;
+      display: none;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      padding: 18px 24px 14px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .drawer-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .drawer-close {
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .drawer-close:hover {
+      border-color: var(--ink);
+    }
+
+    .drawer-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 40px;
+    }
+
+    .d-section {
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .d-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .d-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .d-section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+
+    .d-muted {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .d-not-generated {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Stage Progress Bar in Drawer */
+    .stage-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .step-node {
+      position: relative;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12px;
+    }
+
+    .step-node.done {
+      border-color: var(--border-strong);
+      color: var(--ink-secondary);
+    }
+
+    .step-node.current {
+      border-color: var(--ink);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .step-node.current.is-s3 {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .step-node.future {
+      color: var(--ink-muted);
+      background: var(--bg-paper);
+    }
+
+    .step-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Gate Checklist */
+    .gate-filter {
+      display: inline-flex;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .gate-filter-btn {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .gate-filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .gate-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 12px 0 6px;
+      font-family: var(--font-mono);
+    }
+
+    .gate-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gate-item {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13px;
+    }
+
+    .gate-item.missing {
+      background: var(--bg-paper);
+      color: var(--ink-muted);
+    }
+
+    .gate-mark {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      width: 18px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .gate-item.delivered .gate-mark {
+      color: var(--ink);
+    }
+
+    .gate-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gate-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gate-label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .gate-item.missing .gate-label {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .gate-judge {
+      font-size: 11px;
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      padding: 0 5px;
+      white-space: nowrap;
+    }
+
+    .gate-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .gate-ev {
+      margin-top: 4px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    /* Structured KV & Lists */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kv-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .kv-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kv-val {
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .plain-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .plain-list li {
+      line-height: 1.55;
+    }
+
+    .closure-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .closure-cell {
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .closure-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .closure-status {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .ev-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ev-item {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .ev-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .ev-title {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .ev-metrics {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hook-item {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .hook-angle {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    details.d-details {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    details.d-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-box-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .metric-box-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      font-size: 13px;
+      z-index: 200;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* Responsive 375px mobile */
+    @media (max-width: 640px) {
+      .container {
+        padding: 18px 14px 48px;
+      }
+
+      .brand h1 {
+        font-size: 20px;
+      }
+
+      .card {
+        padding: 16px 14px;
+      }
+
+      .score-big {
+        font-size: 22px;
+      }
+
+      .card-title {
+        font-size: 17px;
+      }
+
+      .funnel-btn {
+        padding: 5px 9px;
+        font-size: 13px;
+      }
+
+      .drawer {
+        width: 100vw;
+        border-left: none;
+      }
+
+      .drawer-header {
+        padding: 14px 16px 12px;
+      }
+
+      .drawer-body {
+        padding: 16px 16px 36px;
+      }
+
+      .stage-stepper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .closure-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs-bar {
+        align-items: stretch;
+      }
+
+      .sort-wrap {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="brand">
+        <h1>机会雷达</h1>
+        <span class="brand-sub">冷静克制的每日情报与阶段验证工作台</span>
+      </div>
+      <div class="masthead-date" id="masthead-date">正在加载快照…</div>
+    </header>
+
+    <!-- Status Bar -->
+    <section class="status-bar" id="status-bar" aria-label="系统状态">
+      <div class="status-group" id="status-left">
+        <span class="status-item"><span class="status-label">状态加载中…</span></span>
+      </div>
+      <div class="status-group" id="status-right"></div>
+    </section>
+
+    <!-- Collapsible Source Health Detail -->
+    <div class="collapsible-panel" id="health-panel" aria-label="数据源健康详情"></div>
+
+    <!-- Collapsible Pending Decisions Panel -->
+    <div class="collapsible-panel" id="pending-panel" aria-label="待确认队列"></div>
+
+    <!-- Funnel Overview Row -->
+    <nav class="funnel-bar" id="funnel-bar" aria-label="机会阶段漏斗"></nav>
+
+    <!-- Main Error Banner (if fetch fails) -->
+    <div id="load-error" style="display:none; margin-top:24px;"></div>
+
+    <!-- Top 3 Section -->
+    <section class="section" id="top3-section" aria-label="今日重点">
+      <div class="section-head">
+        <h2 class="section-title">今日重点 Top 3</h2>
+        <span class="section-sub">按 daily_content_picks 原序置顶 · 点击查看关卡与证据</span>
+      </div>
+      <div class="card-stack" id="top3-list"></div>
+    </section>
+
+    <!-- Stage Tab Main List -->
+    <section class="section" id="main-list" aria-label="全部机会列表">
+      <div class="section-head">
+        <h2 class="section-title">阶段机会清单</h2>
+        <span class="section-sub" id="list-summary">按实体去重合并 · 关卡为刚性门槛</span>
+      </div>
+
+      <div class="tabs-bar">
+        <div class="tabs-list" id="stage-tabs" role="tablist"></div>
+        <div class="sort-wrap">
+          <label for="sort-select">排序</label>
+          <select id="sort-select" class="sort-select">
+            <option value="default">阶段权重 &gt; 关卡完成度 &gt; 综合分</option>
+            <option value="credibility">按靠谱分</option>
+            <option value="desire">按欲望强度</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bookmarks-toolbar" class="bookmarks-toolbar" style="display:none;"></div>
+      <div class="card-stack" id="cards-list"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="site-footer">
+      <span>机会雷达 · 静态情报视图（未验证假设仅供参考，不承诺收益）</span>
+      <span id="footer-meta" class="mono"></span>
+    </footer>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header" id="drawer-header"></div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DATA_URL = './data/latest.json';
+      var BOOKMARKS_KEY = 'opportunity_radar_bookmarks_v1';
+
+      var STAGE_META = {
+        S0: { code: 'S0', name: '线索池', dots: '●○○○', weight: 1, nextGate: 'G1' },
+        S1: { code: 'S1', name: '初步验证', dots: '●●○○', weight: 2, nextGate: 'G2' },
+        S2: { code: 'S2', name: '深度验证', dots: '●●●○', weight: 3, nextGate: 'G3' },
+        S3: { code: 'S3', name: '可行动', dots: '●●●●', weight: 4, nextGate: null },
+        falsified: { code: 'falsified', name: '已证伪', dots: '○○○○', weight: -1, nextGate: null },
+        expired: { code: 'expired', name: '已过期', dots: '○○○○', weight: 0, nextGate: null }
+      };
+
+      var CARD_KIND_LABEL = {
+        formal: '正式机会卡',
+        preliminary: '初步解读卡',
+        aftermarket: '后市场品类卡',
+        watchlist: '观察名单',
+        unclassified_signal: '未归类强信号'
+      };
+
+      var CARD_KIND_PRIORITY = {
+        formal: 5,
+        preliminary: 4,
+        aftermarket: 3,
+        watchlist: 2,
+        unclassified_signal: 1
+      };
+
+      var state = {
+        raw: null,
+        cardsByKey: new Map(),
+        allCards: [],
+        picks: [],
+        activeTab: 'all',
+        sortBy: 'default',
+        activeCardKey: null,
+        gateViewMode: 'current', // 'current' | 'all'
+        bookmarks: {},
+        healthOpen: false,
+        pendingOpen: false
+      };
+
+      // ---------- Safe helpers ----------
+      function asArray(v) { return Array.isArray(v) ? v : []; }
+      function asObj(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; }
+      function asStr(v, fallback) {
+        if (typeof v === 'string' && v.trim() !== '') return v.trim();
+        if (typeof v === 'number' && !isNaN(v)) return String(v);
+        return fallback !== undefined ? fallback : '';
+      }
+      function asNum(v) {
+        if (typeof v === 'number' && isFinite(v)) return v;
+        if (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v))) return Number(v);
+        return null;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        if (typeof url !== 'string') return null;
+        var trimmed = url.trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return null;
+      }
+
+      function fmtNum(n, digits) {
+        var num = asNum(n);
+        if (num === null) return '—';
+        return digits !== undefined ? num.toFixed(digits) : String(num);
+      }
+
+      function getLocalDateStr() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatGeneratedTime(iso) {
+        if (!iso || typeof iso !== 'string') return '时间未知';
+        var dt = new Date(iso);
+        if (isNaN(dt.getTime())) return iso;
+        var hh = String(dt.getHours()).padStart(2, '0');
+        var mm = String(dt.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function getStageMeta(stage) {
+        return STAGE_META[stage] || STAGE_META.S0;
+      }
+
+      function isUnverifiedStage(card) {
+        if (!card) return true;
+        if (card.stage === 'S3') return false;
+        if (card.stage === 'falsified' || card.stage === 'expired') return false;
+        return true;
+      }
+
+      function getGateProgress(card) {
+        var gp = asObj(card && card.gate_progress);
+        if (gp && asNum(gp.total) !== null && asNum(gp.delivered) !== null) {
+          return {
+            current_gate: asStr(gp.current_gate, getStageMeta(card.stage).nextGate || ''),
+            delivered: asNum(gp.delivered),
+            total: asNum(gp.total)
+          };
+        }
+        var items = asArray(card && card.gate_items);
+        var nextGate = getStageMeta(card && card.stage).nextGate;
+        if (nextGate && items.length > 0) {
+          var sub = items.filter(function (g) { return g && g.gate === nextGate; });
+          var del = sub.filter(function (g) { return g && g.status === 'delivered'; }).length;
+          return { current_gate: nextGate, delivered: del, total: sub.length };
+        }
+        return { current_gate: nextGate || '', delivered: 0, total: 0 };
+      }
+
+      function getGateRatio(card) {
+        if (!card) return 0;
+        if (card.stage === 'S3') return 1;
+        var gp = getGateProgress(card);
+        return gp.total > 0 ? gp.delivered / gp.total : 0;
+      }
+
+      function renderStageLabelHtml(card, showGate) {
+        var meta = getStageMeta(card.stage);
+        var cls = 'stage-label';
+        if (card.stage === 'S3') cls += ' stage-s3';
+        if (card.stage === 'falsified' || card.stage === 'expired') cls += ' stage-falsified';
+
+        var gateStr = '';
+        if (showGate) {
+          if (card.stage === 'S3') {
+            gateStr = ' · 关卡已全过';
+          } else if (card.stage === 'S0' || card.stage === 'S1' || card.stage === 'S2') {
+            var gp = getGateProgress(card);
+            if (gp.total > 0) {
+              gateStr = ' · 关卡 ' + gp.delivered + '/' + gp.total;
+            }
+          }
+        }
+        return '<span class="' + cls + '"><span class="stage-dots" aria-hidden="true">' +
+          meta.dots + '</span>' + escapeHtml(meta.name + gateStr) + '</span>';
+      }
+
+      function getCredibilityInfo(card) {
+        var cr = asObj(card.credibility_rating);
+        var grade = asStr(cr && cr.grade) || asStr(card.credibility_grade);
+        var score = asNum(cr && cr.score);
+        if (score === null) score = asNum(card.credibility_score);
+        return {
+          grade: grade,
+          score: score,
+          label: asStr(cr && cr.grade_label),
+          summary: asStr(cr && cr.summary),
+          raw: cr
+        };
+      }
+
+      function getEvidenceTierLabel(card) {
+        var et = asObj(card.evidence_tiers);
+        return asStr(card.evidence_tier_label) ||
+          asStr(et && et.highest_evidence_tier) ||
+          asStr(card.highest_evidence_tier) ||
+          (card.card_kind === 'unclassified_signal' ? '单源信号（待定级）' : '未标注');
+      }
+
+      function getDesireSummaryLine(card) {
+        var di = asObj(card.desire_insight);
+        if (!di) return '';
+        var p = asStr(di.primary_desire);
+        var s = asStr(di.secondary_desire);
+        var rating = asStr(di.intensity_rating);
+        if (!p && !s) return '';
+        var pair = p && s ? (p + ' + ' + s) : (p || s);
+        return rating ? (pair + '（' + rating + '）') : pair;
+      }
+
+      function getDesireIntensity(card) {
+        var di = asObj(card && card.desire_insight);
+        var val = asNum(di && di.intensity_score);
+        return val !== null ? val : -1;
+      }
+
+      function getDisplayScore(card) {
+        if (asNum(card.composite_score) !== null) {
+          return { label: '综合分', value: asNum(card.composite_score), digits: 1 };
+        }
+        if (card.card_kind === 'preliminary' && asNum(card.ranking_score) !== null) {
+          return { label: '排序分', value: asNum(card.ranking_score), digits: 1 };
+        }
+        if (card.card_kind === 'aftermarket' && asNum(card.score) !== null) {
+          return { label: '品类分', value: asNum(card.score), digits: 1 };
+        }
+        if (card.card_kind === 'unclassified_signal' && asNum(card.strength_score) !== null) {
+          return { label: '信号强度', value: asNum(card.strength_score), digits: 1 };
+        }
+        var cred = getCredibilityInfo(card);
+        if (cred.score !== null) {
+          return { label: '靠谱分', value: cred.score, digits: 1 };
+        }
+        return { label: '评分', value: null, digits: 1 };
+      }
+
+      // ---------- Bookmarks (localStorage) ----------
+      function loadBookmarks() {
+        try {
+          var raw = window.localStorage.getItem(BOOKMARKS_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          return asObj(parsed) || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveBookmarks() {
+        try {
+          window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(state.bookmarks));
+        } catch (e) {
+          showToast('本地存储不可用，收藏仅本次会话有效');
+        }
+      }
+
+      function isBookmarked(entityKey) {
+        return Boolean(entityKey && state.bookmarks[entityKey]);
+      }
+
+      function toggleBookmark(entityKey) {
+        if (!entityKey) return;
+        if (state.bookmarks[entityKey]) {
+          delete state.bookmarks[entityKey];
+          saveBookmarks();
+          showToast('已取消收藏');
+        } else {
+          var card = state.cardsByKey.get(entityKey);
+          if (!card) return;
+          var snapshot = JSON.parse(JSON.stringify(card));
+          snapshot._bookmarked_at = new Date().toISOString();
+          snapshot._snapshot_date = asStr(state.raw && state.raw.snapshot_date);
+          state.bookmarks[entityKey] = snapshot;
+          saveBookmarks();
+          showToast('已收藏整卡快照（刷新不丢）');
+        }
+        renderAllListsAndTabs();
+        if (state.activeCardKey === entityKey) {
+          renderDrawerContent(getCardForView(entityKey));
+        }
+      }
+
+      function exportBookmarksJson() {
+        var list = Object.keys(state.bookmarks).map(function (k) { return state.bookmarks[k]; });
+        var payload = {
+          exported_at: new Date().toISOString(),
+          source: 'opportunity-radar-ui',
+          count: list.length,
+          bookmarks: list
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'opportunity-radar-bookmarks-' + getLocalDateStr() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('已导出 ' + list.length + ' 条收藏 JSON');
+      }
+
+      function copyBookmarksLinks() {
+        var keys = Object.keys(state.bookmarks);
+        if (keys.length === 0) {
+          showToast('暂无收藏可复制');
+          return;
+        }
+        var base = window.location.origin + window.location.pathname;
+        var lines = keys.map(function (k, idx) {
+          var item = state.bookmarks[k];
+          var title = asStr(item && item.title, k);
+          var stageName = getStageMeta(item && item.stage).name;
+          return (idx + 1) + '. [' + stageName + '] ' + title + '\n   ' + base + '?card=' + encodeURIComponent(k);
+        });
+        copyText(lines.join('\n'), '已复制 ' + keys.length + ' 条收藏链接');
+      }
+
+      // ---------- Data Normalization & Merging ----------
+      function normalizeBaseCard(rawItem, defaultKind, idx) {
+        var obj = asObj(rawItem);
+        if (!obj) return null;
+        var kind = asStr(obj.card_kind, defaultKind);
+        var ek = asStr(obj.entity_key) || asStr(obj.card_id) || (kind + ':' + idx);
+        var title = asStr(obj.title) || asStr(obj.topic_name) || asStr(obj.category_name) || asStr(obj.name) || ek;
+        var stage = STAGE_META[obj.stage] ? obj.stage : 'S0';
+
+        var copy = Object.assign({}, obj, {
+          entity_key: ek,
+          card_kind: kind,
+          card_type_label: asStr(obj.card_type_label) || CARD_KIND_LABEL[kind] || '机会卡',
+          title: title,
+          stage: stage,
+          stage_since: asStr(obj.stage_since),
+          stage_history: asArray(obj.stage_history),
+          gate_items: asArray(obj.gate_items),
+          next_gate_missing: asArray(obj.next_gate_missing),
+          exit_events: asArray(obj.exit_events),
+          decision_log: asArray(obj.decision_log),
+          manual_adjusted: Boolean(obj.manual_adjusted)
+        });
+        return copy;
+      }
+
+      function normalizeData(data) {
+        var root = asObj(data);
+        if (!root) throw new Error('数据根节点不是有效的 JSON 对象');
+
+        var map = new Map();
+
+        function ingestList(list, kind) {
+          asArray(list).forEach(function (item, idx) {
+            var norm = normalizeBaseCard(item, kind, idx);
+            if (!norm) return;
+            if (!map.has(norm.entity_key)) {
+              map.set(norm.entity_key, norm);
+            } else {
+              // Merge preferring richer existing detail fields
+              var existing = map.get(norm.entity_key);
+              map.set(norm.entity_key, Object.assign({}, norm, existing));
+            }
+          });
+        }
+
+        ingestList(root.cards, 'formal');
+        ingestList(root.preliminary_cards, 'preliminary');
+        ingestList(root.aftermarket_rankings, 'aftermarket');
+        ingestList(root.watchlist, 'watchlist');
+        ingestList(root.unclassified_strong_signals, 'unclassified_signal');
+
+        var picks = [];
+        asArray(root.daily_content_picks).forEach(function (pick, idx) {
+          var p = asObj(pick);
+          if (!p) return;
+          var ek = asStr(p.entity_key) || asStr(p.card_id) || ('pick:' + idx);
+          var pickOverlay = {
+            pick_rank: asNum(p.rank) !== null ? asNum(p.rank) : (idx + 1),
+            composite_score: asNum(p.composite_score),
+            authenticity_score: asNum(p.authenticity_score),
+            virality_score: asNum(p.virality_score),
+            pain_intensity: asNum(p.pain_intensity),
+            contrast_score: asNum(p.contrast_score),
+            desire_multiplier: asNum(p.desire_multiplier),
+            credibility_grade: asStr(p.credibility_grade),
+            credibility_score: asNum(p.credibility_score),
+            evidence_tier_label: asStr(p.evidence_tier_label),
+            is_unverified_hypothesis: p.is_unverified_hypothesis !== false,
+            recommended_hook: asStr(p.recommended_hook),
+            recommended_reason: asStr(p.recommended_reason),
+            compliance_reminders: asArray(p.compliance_reminders),
+            pick_title: asStr(p.title),
+            pick_card_type_label: asStr(p.card_type_label)
+          };
+
+          if (map.has(ek)) {
+            var target = map.get(ek);
+            var merged = Object.assign({}, target, pickOverlay, {
+              title: pickOverlay.pick_title || target.title,
+              card_type_label: pickOverlay.pick_card_type_label || target.card_type_label,
+              desire_insight: target.desire_insight || p.desire_insight || null,
+              gate_progress: target.gate_progress || p.gate_progress || null
+            });
+            map.set(ek, merged);
+            picks.push(merged);
+          } else {
+            var standalone = normalizeBaseCard(p, asStr(p.card_type, 'preliminary'), idx);
+            if (standalone) {
+              standalone = Object.assign(standalone, pickOverlay);
+              map.set(ek, standalone);
+              picks.push(standalone);
+            }
+          }
+        });
+
+        picks.sort(function (a, b) {
+          return (asNum(a.pick_rank) || 99) - (asNum(b.pick_rank) || 99);
+        });
+
+        state.raw = root;
+        state.cardsByKey = map;
+        state.allCards = Array.from(map.values());
+        state.picks = picks;
+      }
+
+      function getCardForView(entityKey) {
+        if (state.cardsByKey.has(entityKey)) return state.cardsByKey.get(entityKey);
+        if (state.bookmarks[entityKey]) return state.bookmarks[entityKey];
+        return null;
+      }
+
+      function getFunnelCounts() {
+        var fc = asObj(state.raw && state.raw.funnel_counts);
+        if (fc) {
+          return {
+            S0: asNum(fc.S0) !== null ? asNum(fc.S0) : 0,
+            S1: asNum(fc.S1) !== null ? asNum(fc.S1) : 0,
+            S2: asNum(fc.S2) !== null ? asNum(fc.S2) : 0,
+            S3: asNum(fc.S3) !== null ? asNum(fc.S3) : 0,
+            falsified: asNum(fc.falsified) !== null ? asNum(fc.falsified) : 0,
+            expired: asNum(fc.expired) !== null ? asNum(fc.expired) : 0
+          };
+        }
+        var counts = { S0: 0, S1: 0, S2: 0, S3: 0, falsified: 0, expired: 0 };
+        state.allCards.forEach(function (c) {
+          if (counts[c.stage] !== undefined) counts[c.stage]++;
+        });
+        return counts;
+      }
+
+      // ---------- Sorting ----------
+      function compareCards(a, b, mode) {
+        if (mode === 'credibility') {
+          var ca = getCredibilityInfo(a).score;
+          var cb = getCredibilityInfo(b).score;
+          var va = ca !== null ? ca : -1;
+          var vb = cb !== null ? cb : -1;
+          if (vb !== va) return vb - va;
+        } else if (mode === 'desire') {
+          var da = getDesireIntensity(a);
+          var db = getDesireIntensity(b);
+          if (db !== da) return db - da;
+        }
+
+        // Default: Stage weight > Gate completion > Composite / Same-kind score
+        var wa = getStageMeta(a.stage).weight;
+        var wb = getStageMeta(b.stage).weight;
+        if (wb !== wa) return wb - wa;
+
+        var ga = getGateRatio(a);
+        var gb = getGateRatio(b);
+        if (Math.abs(gb - ga) > 1e-6) return gb - ga;
+
+        var compA = asNum(a.composite_score);
+        var compB = asNum(b.composite_score);
+        if (compA !== null && compB !== null && compB !== compA) return compB - compA;
+        if (compA !== null && compB === null) return -1;
+        if (compA === null && compB !== null) return 1;
+
+        // Same card kind: compare native score directly (matches displayed score)
+        if (a.card_kind === b.card_kind) {
+          var saSame = getDisplayScore(a).value;
+          var sbSame = getDisplayScore(b).value;
+          if (saSame !== null && sbSame !== null && sbSame !== saSame) return sbSame - saSame;
+        }
+
+        // Cross card kind: compare credibility (0-100 unified scale), then card kind priority
+        var credA = getCredibilityInfo(a).score;
+        var credB = getCredibilityInfo(b).score;
+        if (credA !== null && credB !== null && credB !== credA) return credB - credA;
+        if (credA !== null && credB === null) return -1;
+        if (credA === null && credB !== null) return 1;
+
+        var ka = CARD_KIND_PRIORITY[a.card_kind] || 0;
+        var kb = CARD_KIND_PRIORITY[b.card_kind] || 0;
+        if (kb !== ka) return kb - ka;
+
+        return asStr(a.title).localeCompare(asStr(b.title), 'zh-CN');
+      }
+
+      // ---------- Rendering: Header, Status, Funnel, Footer ----------
+      function renderChrome() {
+        var root = state.raw || {};
+        var snapDate = asStr(root.snapshot_date, '未知日期');
+        var genAt = asStr(root.generated_at);
+        var today = getLocalDateStr();
+        var isStale = Boolean(root.snapshot_date && root.snapshot_date !== today);
+
+        var mastheadHtml = '<span>数据日期 ' + escapeHtml(snapDate) + '</span>';
+        if (genAt) {
+          mastheadHtml += '<span class="sep">·</span><span title="' + escapeHtml(genAt) + '">生成时间 ' +
+            escapeHtml(formatGeneratedTime(genAt)) + '</span>';
+        }
+        if (isStale) {
+          mastheadHtml += '<span class="stale-badge" id="stale-indicator">数据已过期（非今日快照）</span>';
+        }
+        document.getElementById('masthead-date').innerHTML = mastheadHtml;
+
+        // Baseline status
+        var bs = asObj(root.baseline_status);
+        var baselineText = '基线：未上报';
+        var baselineTip = '';
+        if (bs) {
+          var days = asNum(bs.days_accumulated);
+          var coldDays = asNum(bs.cold_start_days) || 14;
+          if (bs.mode === 'cold_start' && days !== null) {
+            baselineText = '冷启动 ' + days + '/' + coldDays + ' 天';
+          } else if (days !== null) {
+            baselineText = (asStr(bs.mode, '运行中')) + ' · 已积累 ' + days + ' 天';
+          }
+          baselineTip = asStr(bs.message);
+        }
+
+        // Source health
+        var sh = asObj(root.source_health_summary);
+        var okCount = asNum(sh && sh.ok) || 0;
+        var degCount = asNum(sh && sh.degraded) || 0;
+        var failCount = asNum(sh && sh.failed) || 0;
+        var dotCls = failCount > 0 ? 'dot-failed' : (degCount > 0 ? 'dot-degraded' : 'dot-ok');
+        var healthHtml = '<button type="button" class="health-toggle" id="health-toggle-btn" aria-expanded="' +
+          (state.healthOpen ? 'true' : 'false') + '">' +
+          '<span class="dot ' + dotCls + '" aria-hidden="true"></span>' +
+          '<span class="status-label">源健康：</span>' +
+          '<span>' + okCount + ' 正常</span>' +
+          '<span class="sep">·</span><span>' + degCount + ' 降级</span>' +
+          '<span class="sep">·</span><span class="' + (failCount > 0 ? 'text-error' : '') + '">' + failCount + ' 失败</span>' +
+          '<span class="status-label">(' + (state.healthOpen ? '收起' : '明细') + ')</span>' +
+          '</button>';
+
+        document.getElementById('status-left').innerHTML =
+          '<span class="status-item" title="' + escapeHtml(baselineTip) + '"><span class="status-label">基线进度：</span>' +
+          escapeHtml(baselineText) + '</span>' +
+          '<span class="status-item">' + healthHtml + '</span>';
+
+        // Pending decisions (hide when 0)
+        var pendingList = asArray(root.pending_decisions);
+        var pendingCount = asNum(root.pending_decisions_count);
+        if (pendingCount === null) pendingCount = pendingList.length;
+        var rightEl = document.getElementById('status-right');
+        if (pendingCount > 0) {
+          rightEl.innerHTML = '<button type="button" class="pending-btn" id="pending-toggle-btn">待确认 ' +
+            pendingCount + ' 项</button>';
+        } else {
+          rightEl.innerHTML = '';
+        }
+
+        // Health panel
+        var healthPanel = document.getElementById('health-panel');
+        healthPanel.classList.toggle('open', state.healthOpen);
+        var sources = asArray(sh && sh.sources);
+        if (sources.length > 0) {
+          var statusTextMap = { ok: '正常', degraded: '降级', failed: '失败' };
+          healthPanel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<strong>数据源健康明细（共 ' + sources.length + ' 源）</strong>' +
+            '<span class="d-muted">' + escapeHtml(baselineTip) + '</span></div>' +
+            '<div class="health-grid">' +
+            sources.map(function (s) {
+              var st = asStr(s && s.status, 'ok');
+              var sDot = st === 'failed' ? 'dot-failed' : (st === 'degraded' ? 'dot-degraded' : 'dot-ok');
+              var stText = statusTextMap[st] || st;
+              var cnt = asNum(s && s.stored_count);
+              return '<div class="health-row">' +
+                '<span class="health-platform">' + escapeHtml(asStr(s && s.platform, 'unknown')) + '</span>' +
+                '<span class="health-meta"><span class="dot ' + sDot + '"></span>' +
+                '<span class="' + (st === 'failed' ? 'text-error' : '') + '">' + escapeHtml(stText) + '</span>' +
+                (cnt !== null ? ' · ' + cnt + ' 条' : '') +
+                '</span></div>';
+            }).join('') + '</div>';
+        } else {
+          healthPanel.innerHTML = '<span class="d-muted">暂无数据源明细</span>';
+        }
+
+        // Pending panel
+        var pendingPanel = document.getElementById('pending-panel');
+        pendingPanel.classList.toggle('open', state.pendingOpen && pendingCount > 0);
+        if (pendingCount > 0) {
+          pendingPanel.innerHTML = '<strong>待确认队列（仅升 S3 终审与证伪确认）</strong>' +
+            '<ul class="plain-list" style="margin-top:8px;">' +
+            pendingList.map(function (p) {
+              var ek = asStr(p && p.entity_key);
+              var actionLabel = p && p.action === 'confirm_s3' ? '升 S3 终审' : '证伪确认';
+              return '<li><button type="button" class="btn-outline" data-open-card="' + escapeHtml(ek) + '">' +
+                escapeHtml(actionLabel + ' · ' + asStr(p && p.title, ek)) + '</button> ' +
+                '<span class="d-muted">' + escapeHtml(asStr(p && p.basis)) + '</span></li>';
+            }).join('') + '</ul>';
+        }
+
+        // Funnel bar
+        var fc = getFunnelCounts();
+        var funnelStages = [
+          { key: 'S0', name: '线索池', dots: '●○○○', count: fc.S0 },
+          { key: 'S1', name: '初步验证', dots: '●●○○', count: fc.S1 },
+          { key: 'S2', name: '深度验证', dots: '●●●○', count: fc.S2 },
+          { key: 'S3', name: '可行动', dots: '●●●●', count: fc.S3 }
+        ];
+        var funnelHtml = '<div class="funnel-steps">' +
+          funnelStages.map(function (st, idx) {
+            var activeCls = state.activeTab === st.key ? ' active' : '';
+            var zeroCls = st.count === 0 ? ' zero' : '';
+            var arrow = idx < funnelStages.length - 1 ? '<span class="funnel-arrow" aria-hidden="true">→</span>' : '';
+            return '<button type="button" class="funnel-btn' + activeCls + '" data-funnel-stage="' + st.key + '">' +
+              '<span class="stage-dots" aria-hidden="true">' + st.dots + '</span>' +
+              '<span>' + st.name + '</span>' +
+              '<span class="funnel-count' + zeroCls + '">' + st.count + '</span>' +
+              '</button>' + arrow;
+          }).join('') + '</div>' +
+          '<span class="funnel-note">点击任意阶段跳转列表 · 0 如实呈现</span>';
+        document.getElementById('funnel-bar').innerHTML = funnelHtml;
+
+        // Footer
+        var shortHash = asStr(root.short_hash, '—');
+        var schemaVer = asStr(root.schema_version, '—');
+        var scoreVer = asStr(root.score_version, '—');
+        document.getElementById('footer-meta').textContent =
+          '快照 ' + snapDate + ' · #' + shortHash + ' · schema ' + schemaVer + ' / score ' + scoreVer;
+      }
+
+      // ---------- Rendering: Top 3 ----------
+      function renderTop3() {
+        var el = document.getElementById('top3-list');
+        if (!state.picks || state.picks.length === 0) {
+          el.innerHTML = '<div class="empty-state">今日暂无重点推荐选题（daily_content_picks 为空）。</div>';
+          return;
+        }
+
+        el.innerHTML = state.picks.map(function (card) {
+          var rank = asNum(card.pick_rank) || 0;
+          var isRank1 = rank === 1;
+          var saved = isBookmarked(card.entity_key);
+          var cred = getCredibilityInfo(card);
+          var tier = getEvidenceTierLabel(card);
+          var desireLine = getDesireSummaryLine(card);
+          var di = asObj(card.desire_insight);
+          var redline = di && di.ethical_red_line_flag ? asStr(di.ethical_red_line_warning) : '';
+
+          var breakdownParts = [];
+          if (asNum(card.authenticity_score) !== null) breakdownParts.push('真实 ' + fmtNum(card.authenticity_score, 1));
+          if (asNum(card.virality_score) !== null) breakdownParts.push('传播 ' + fmtNum(card.virality_score, 1));
+          if (asNum(card.desire_multiplier) !== null) breakdownParts.push('欲望 ×' + fmtNum(card.desire_multiplier, 2));
+          var breakdownStr = breakdownParts.join(' × ');
+
+          return '<article class="card' + (isRank1 ? ' is-rank-1' : '') + '" data-card-key="' + escapeHtml(card.entity_key) + '">' +
+            '<div class="pick-row-1">' +
+              '<div class="pick-score-group">' +
+                '<span class="rank-tag">#' + rank + '</span>' +
+                (isRank1 ? '<span class="rank-1-flag">今日最值得看</span>' : '') +
+                '<span class="score-big">' + fmtNum(card.composite_score, 1) + '</span>' +
+                (breakdownStr ? '<span class="score-breakdown">' + escapeHtml(breakdownStr) + '</span>' : '') +
+              '</div>' +
+              '<span class="card-type-tag">' + escapeHtml(card.card_type_label) + '</span>' +
+            '</div>' +
+            '<div class="pick-row-2">' +
+              '<h3 class="card-title">' + escapeHtml(card.title) + '</h3>' +
+              '<button type="button" class="bookmark-btn' + (saved ? ' saved' : '') + '" data-bookmark-key="' +
+                escapeHtml(card.entity_key) + '" aria-pressed="' + (saved ? 'true' : 'false') + '">' +
+                (saved ? '★ 已收藏' : '☆ 收藏') + '</button>' +
+            '</div>' +
+            '<div class="meta-row">' +
+              (isUnverifiedStage(card) ? '<span class="unverified-box">未验证假设</span>' : '') +
+              renderStageLabelHtml(card, true) +
+              '<span class="sep">·</span><span>' + escapeHtml(tier) + '</span>' +
+              (cred.grade ? '<span class="sep">·</span><span class="cred-text">靠谱 <span class="cred-grade">' +
+                escapeHtml(cred.grade) + ' 级</span>' + (cred.score !== null ? '（' + fmtNum(cred.score, 1) + '）' : '') + '</span>' : '') +
+            '</div>' +
+            (card.recommended_hook ? '<p class="hook-line">' + escapeHtml(card.recommended_hook) + '</p>' : '') +
+            (card.recommended_reason ? '<p class="summary-line">' + escapeHtml(card.recommended_reason) + '</p>' : '') +
+            (redline ? '<div class="redline-note">红线警示：' + escapeHtml(redline) + '</div>' : '') +
+            '<div class="card-footer">' +
+              '<span class="desire-text">' + (desireLine ? '受众心理驱动：' + escapeHtml(desireLine) : '受众心理驱动：未标注') + '</span>' +
+              '<span class="card-actions"><span>查看关卡与证据 →</span></span>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      // ---------- Rendering: Tabs & Main List ----------
+      function getTabCounts() {
+        var activeNonExit = state.allCards.filter(function (c) {
+          return c.stage !== 'falsified' && c.stage !== 'expired';
+        });
+        var counts = {
+          all: activeNonExit.length,
+          S3: 0, S2: 0, S1: 0, S0: 0,
+          bookmarks: Object.keys(state.bookmarks).length,
+          falsified: 0
+        };
+        state.allCards.forEach(function (c) {
+          if (counts[c.stage] !== undefined) counts[c.stage]++;
+        });
+        return counts;
+      }
+
+      function renderTabs() {
+        var counts = getTabCounts();
+        var tabs = [
+          { id: 'all', label: '全部', count: counts.all },
+          { id: 'S3', label: '可行动', count: counts.S3 },
+          { id: 'S2', label: '深度验证', count: counts.S2 },
+          { id: 'S1', label: '初步验证', count: counts.S1 },
+          { id: 'S0', label: '线索池', count: counts.S0 },
+          { id: 'bookmarks', label: '收藏', count: counts.bookmarks }
+        ];
+        if (counts.falsified > 0) {
+          tabs.push({ id: 'falsified', label: '已证伪', count: counts.falsified, isFalsified: true });
+        } else if (state.activeTab === 'falsified') {
+          state.activeTab = 'all';
+        }
+
+        document.getElementById('stage-tabs').innerHTML = tabs.map(function (t) {
+          var cls = 'tab-btn' + (state.activeTab === t.id ? ' active' : '') + (t.isFalsified ? ' falsified-tab' : '');
+          return '<button type="button" role="tab" class="' + cls + '" data-tab="' + t.id + '" aria-selected="' +
+            (state.activeTab === t.id ? 'true' : 'false') + '">' +
+            escapeHtml(t.label) + ' (' + t.count + ')</button>';
+        }).join('');
+      }
+
+      function getFilteredCards() {
+        if (state.activeTab === 'bookmarks') {
+          return Object.keys(state.bookmarks).map(function (k) {
+            if (state.cardsByKey.has(k)) {
+              return state.cardsByKey.get(k);
+            }
+            var snap = Object.assign({}, state.bookmarks[k], { _isArchivedBookmark: true });
+            return snap;
+          });
+        }
+        if (state.activeTab === 'all') {
+          return state.allCards.filter(function (c) {
+            return c.stage !== 'falsified' && c.stage !== 'expired';
+          });
+        }
+        return state.allCards.filter(function (c) {
+          return c.stage === state.activeTab;
+        });
+      }
+
+      function getCardSummaryText(card) {
+        if (card.recommended_hook) return card.recommended_hook;
+        var wo = asObj(card.why_opportunity);
+        if (wo && asStr(wo.pattern_summary)) return asStr(wo.pattern_summary);
+        if (asStr(card.gap_judgment)) {
+          var hostCnt = asNum(card.host_signal_count);
+          var aftCnt = asNum(card.aftermarket_signal_count);
+          return card.gap_judgment + (hostCnt !== null ? '（宿主信号 ' + hostCnt + ' 条 / 配件信号 ' + (aftCnt || 0) + ' 条）' : '');
+        }
+        var parts = [];
+        if (asStr(card.summary)) parts.push(asStr(card.summary));
+        if (asStr(card.metrics_summary)) parts.push(asStr(card.metrics_summary));
+        return parts.join(' · ');
+      }
+
+      function renderMainList() {
+        var bmBar = document.getElementById('bookmarks-toolbar');
+        if (state.activeTab === 'bookmarks') {
+          var bmCount = Object.keys(state.bookmarks).length;
+          bmBar.style.display = 'flex';
+          bmBar.innerHTML = '<span>本地收藏共 <strong>' + bmCount + '</strong> 项（整卡快照已存浏览器 localStorage，次日数据更新不丢失）</span>' +
+            '<span class="card-actions">' +
+              '<button type="button" class="btn-outline" id="copy-bm-links-btn">复制收藏链接</button>' +
+              '<button type="button" class="btn-outline" id="export-bm-json-btn">导出 JSON</button>' +
+            '</span>';
+        } else {
+          bmBar.style.display = 'none';
+        }
+
+        var list = getFilteredCards().slice().sort(function (a, b) {
+          return compareCards(a, b, state.sortBy);
+        });
+
+        var listEl = document.getElementById('cards-list');
+        if (list.length === 0) {
+          var msg = '当前阶段暂无卡片。';
+          if (state.activeTab === 'S2' || state.activeTab === 'S3') {
+            msg = '当前阶段为 0 张——关卡为刚性门槛，尚无机会全部交付该阶段所需证据。';
+          } else if (state.activeTab === 'bookmarks') {
+            msg = '暂无收藏卡片。点击任意卡片右上角「收藏」可保存整卡快照到本地。';
+          }
+          listEl.innerHTML = '<div class="empty-state">' + escapeHtml(msg) + '</div>';
+          return;
+        }
+
+        listEl.innerHTML = list.map(function (card) {
+          var saved = isBookmarked(card.entity_key);
+          var cred = getCredibilityInfo(card);
+          var tier = getEvidenceTierLabel(card);
+          var scoreObj = getDisplayScore(card);
+          var summary = getCardSummaryText(card);
+          var desireLine = getDesireSummaryLine(card);
+          var missingCount = asArray(card.next_gate_missing).length;
+          var di = asObj(card.desire_insight);
+          var redline = di && di.ethical_red_line_flag ? asStr(di.ethical_red_line_warning) : '';
+          var pickRank = asNum(card.pick_rank);
+
+          var leftFooter = desireLine
+            ? ('心理驱动：' + desireLine)
+            : (asStr(card.bucket_label) || asStr(card.platform) || card.entity_key);
+
+          var cardCls = 'card list-card';
+          if (card.stage === 'falsified') cardCls += ' is-falsified';
+
+          return '<article class="' + cardCls + '" data-card-key="' + escapeHtml(card.entity_key) + '">' +
+            '<div class="list-card-top">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div class="meta-row" style="margin-bottom:6px;">' +
+                  (pickRank === 1 ? '<span class="rank-1-flag">#1 今日最值得看</span>' :
+                    (pickRank ? '<span class="rank-tag">今日重点 #' + pickRank + '</span>' : '')) +
+                  renderStageLabelHtml(card, true) +
+                  '<span class="sep">·</span><span class="card-type-tag">' + escapeHtml(card.card_type_label) + '</span>' +
+                  (card.manual_adjusted ? '<span class="manual-tag">人工微调</span>' : '') +
+                  (card._isArchivedBookmark ? '<span class="manual-tag">历史收藏快照</span>' : '') +
+                '</div>' +
+                '<h3 class="card-title">' + escapeHtml(card.title) + '</h3>' +
+              '</div>' +
+              '<div class="list-score-box">' +
+                '<div class="list-score-val">' + (scoreObj.value !== null ? fmtNum(scoreObj.value, scoreObj.digits) : '—') + '</div>' +
+                '<div class="list-score-label">' + escapeHtml(scoreObj.label) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="meta-row">' +
+              (isUnverifiedStage(card) ? '<span class="unverified-box">未验证假设</span>' : '') +
+              '<span>' + escapeHtml(tier) + '</span>' +
+              (cred.grade ? '<span class="sep">·</span><span class="cred-text">靠谱 <span class="cred-grade">' +
+                escapeHtml(cred.grade) + ' 级</span>' + (cred.score !== null ? '（' + fmtNum(cred.score, 1) + '）' : '') + '</span>' : '') +
+              (card.stage !== 'S3' && missingCount > 0 ? '<span class="sep">·</span><span class="d-muted">升级还差 ' + missingCount + ' 项</span>' : '') +
+            '</div>' +
+            (summary ? '<p class="summary-line">' + escapeHtml(summary) + '</p>' : '') +
+            (redline ? '<div class="redline-note">红线警示：' + escapeHtml(redline) + '</div>' : '') +
+            '<div class="card-footer">' +
+              '<span class="desire-text">' + escapeHtml(leftFooter) + '</span>' +
+              '<span class="card-actions">' +
+                '<button type="button" class="bookmark-btn' + (saved ? ' saved' : '') + '" data-bookmark-key="' +
+                  escapeHtml(card.entity_key) + '" aria-pressed="' + (saved ? 'true' : 'false') + '">' +
+                  (saved ? '★ 已收藏' : '☆ 收藏') + '</button>' +
+              '</span>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      function renderAllListsAndTabs() {
+        renderChrome();
+        renderTop3();
+        renderTabs();
+        renderMainList();
+      }
+
+      // ---------- Rendering: Detail Drawer ----------
+      function collectEvidenceItems(card) {
+        var list = [];
+        asArray(card.signal_evidence).forEach(function (ev) {
+          if (!asObj(ev)) return;
+          list.push({
+            group: '信号证据',
+            platform: asStr(ev.platform),
+            title: asStr(ev.title, asStr(ev.url, '未命名证据')),
+            url: safeUrl(ev.url),
+            metrics: asStr(ev.metrics_summary),
+            tier: asStr(ev.evidence_tier_label)
+          });
+        });
+        asArray(card.host_evidence).forEach(function (ev) {
+          if (!asObj(ev)) return;
+          list.push({
+            group: '宿主证据',
+            platform: asStr(ev.platform),
+            title: asStr(ev.title, asStr(ev.url, '未命名证据')),
+            url: safeUrl(ev.url),
+            metrics: asStr(ev.metrics_summary),
+            tier: asStr(ev.evidence_tier_label)
+          });
+        });
+        asArray(card.aftermarket_evidence).forEach(function (ev) {
+          if (!asObj(ev)) return;
+          list.push({
+            group: '配件证据',
+            platform: asStr(ev.platform),
+            title: asStr(ev.title, asStr(ev.url, '未命名证据')),
+            url: safeUrl(ev.url),
+            metrics: asStr(ev.metrics_summary),
+            tier: asStr(ev.evidence_tier_label)
+          });
+        });
+        // Single-source unclassified signal fallback
+        if (list.length === 0 && (safeUrl(card.url) || asStr(card.metrics_summary))) {
+          list.push({
+            group: asStr(card.bucket_label, '单源强信号'),
+            platform: asStr(card.platform),
+            title: asStr(card.title),
+            url: safeUrl(card.url),
+            metrics: asStr(card.metrics_summary),
+            tier: ''
+          });
+        }
+        return list;
+      }
+
+      function buildMarkdownPack(card) {
+        var snapDate = asStr(state.raw && state.raw.snapshot_date, getLocalDateStr());
+        var meta = getStageMeta(card.stage);
+        var gp = getGateProgress(card);
+        var cred = getCredibilityInfo(card);
+        var tier = getEvidenceTierLabel(card);
+        var desire = getDesireSummaryLine(card) || '未标注';
+        var scoreObj = getDisplayScore(card);
+
+        var lines = [];
+        lines.push('# ' + card.title);
+        lines.push('');
+        lines.push('- **快照日期**：' + snapDate);
+        lines.push('- **实体标识**：`' + card.entity_key + '`（' + card.card_type_label + '）');
+        lines.push('- **当前阶段**：' + meta.dots + ' ' + meta.name + (card.stage === 'S3' ? '（关卡已全过）' : (gp.total > 0 ? '（' + gp.current_gate + ' 关卡 ' + gp.delivered + '/' + gp.total + '）' : '')));
+        lines.push('- **证据等级**：' + tier);
+        lines.push('- **靠谱等级**：' + (cred.grade ? cred.grade + ' 级' + (cred.score !== null ? '（' + fmtNum(cred.score, 1) + '）' : '') : '未定级'));
+        if (scoreObj.value !== null) {
+          lines.push('- **' + scoreObj.label + '**：' + fmtNum(scoreObj.value, scoreObj.digits));
+        }
+        lines.push('- **受众心理驱动**：' + desire);
+        lines.push('');
+
+        if (card.recommended_hook) {
+          lines.push('## 核心切入钩子');
+          lines.push('> ' + card.recommended_hook);
+          lines.push('');
+        }
+
+        var hooks = asArray(card.video_hooks);
+        if (hooks.length > 0) {
+          lines.push('## 备选视频钩子');
+          hooks.forEach(function (h) {
+            if (!asObj(h)) return;
+            lines.push('- **[' + asStr(h.angle, '角度') + ']** ' + asStr(h.title));
+          });
+          lines.push('');
+        }
+
+        if (card.recommended_reason) {
+          lines.push('## 推荐理由');
+          lines.push(card.recommended_reason);
+          lines.push('');
+        }
+
+        lines.push('## 商业模式');
+        var bm = asObj(card.business_model);
+        if (bm) {
+          lines.push('- **谁付钱**：' + asStr(bm.who_pays, '未生成'));
+          lines.push('- **卖什么**：' + asStr(bm.what_to_sell, '未生成'));
+          lines.push('- **定价假设**：' + asStr(bm.pricing_hypothesis, '未生成'));
+        } else {
+          lines.push('- 商业模式三要素：未生成');
+        }
+        var blc = asObj(card.business_logic_checklist);
+        if (blc && asArray(blc.items).length > 0) {
+          lines.push('- **商业逻辑闭环**：' + asStr(blc.degradation_label, '已答 ' + (blc.answered_count || 0) + '/' + (blc.total_count || 0)));
+        }
+        lines.push('');
+
+        lines.push('## 关键路径');
+        var cp = asArray(card.critical_path);
+        if (cp.length > 0) {
+          cp.forEach(function (step, i) { lines.push((i + 1) + '. ' + asStr(step)); });
+        } else {
+          lines.push('- 未生成');
+        }
+        lines.push('');
+
+        lines.push('## 所需能力');
+        var req = asArray(card.required_capabilities);
+        if (req.length > 0) {
+          req.forEach(function (r) { lines.push('- ' + asStr(r)); });
+        } else {
+          lines.push('- 未生成');
+        }
+        lines.push('');
+
+        lines.push('## ROI 估算');
+        var roi = asObj(card.roi_estimate);
+        if (roi) {
+          if (asStr(roi.cash_investment)) lines.push('- **资金投入**：' + asStr(roi.cash_investment));
+          if (asStr(roi.time_investment)) lines.push('- **时间投入**：' + asStr(roi.time_investment));
+          if (asStr(roi.breakeven_customers_or_orders)) lines.push('- **回本测算**：' + asStr(roi.breakeven_customers_or_orders));
+          if (asStr(roi.note)) lines.push('- **风险备注**：' + asStr(roi.note));
+        } else {
+          lines.push('- 未生成');
+        }
+        lines.push('');
+
+        lines.push('## 证伪条件');
+        var fals = asArray(card.falsification_criteria);
+        if (fals.length > 0) {
+          fals.forEach(function (f) { lines.push('- ' + asStr(f)); });
+        } else {
+          lines.push('- 未生成');
+        }
+        lines.push('');
+
+        var missing = asArray(card.next_gate_missing);
+        if (missing.length > 0) {
+          lines.push('## 升级还差（' + (gp.current_gate || '下一关卡') + '）');
+          missing.forEach(function (m) {
+            if (!asObj(m)) return;
+            lines.push('- [ ] `' + asStr(m.item_id) + '` ' + asStr(m.label) + (asStr(m.note) ? ' —— ' + asStr(m.note) : ''));
+          });
+          lines.push('');
+        }
+
+        lines.push('## 证据链');
+        var evs = collectEvidenceItems(card);
+        if (evs.length > 0) {
+          evs.forEach(function (e) {
+            var linkPart = e.url ? '[' + e.title + '](' + e.url + ')' : e.title;
+            lines.push('- [' + (e.platform || e.group) + '] ' + linkPart + (e.metrics ? '（' + e.metrics + '）' : ''));
+          });
+        } else {
+          lines.push('- 未生成');
+        }
+        lines.push('');
+
+        lines.push('---');
+        lines.push('## 合规声明（发布必附）');
+        var reminders = asArray(card.compliance_reminders);
+        if (reminders.length > 0) {
+          reminders.forEach(function (r) { lines.push('- ' + asStr(r)); });
+        } else {
+          lines.push('- **未验证假设边界**：当前信息基于公开信号整理，尚属未验证假设（非已证实商机），请在表达中明确标注证据等级。');
+          lines.push('- **不承诺收益**：所有投入、规模与回本测算均为粗略估算，不承诺盈利、不保证回本或暗示确定收益，须小步试错验证。');
+          lines.push('- **客观表达**：不制造焦虑营销或贩卖恐慌，保持平实、可核查。');
+        }
+        var di = asObj(card.desire_insight);
+        if (di && di.ethical_red_line_flag && asStr(di.ethical_red_line_warning)) {
+          lines.push('- **红线警示**：' + asStr(di.ethical_red_line_warning));
+        }
+
+        return lines.join('\n');
+      }
+
+      function renderGateListHtml(card) {
+        var items = asArray(card.gate_items);
+        var gp = getGateProgress(card);
+        if (items.length === 0) {
+          return '<div class="d-not-generated">关卡清单：未生成</div>';
+        }
+
+        var currentGate = gp.current_gate || getStageMeta(card.stage).nextGate || 'G1';
+        var showAll = state.gateViewMode === 'all' || card.stage === 'S3';
+        var filtered = showAll ? items : items.filter(function (g) { return g && g.gate === currentGate; });
+        if (filtered.length === 0) filtered = items;
+
+        var grouped = {};
+        var gateOrder = [];
+        filtered.forEach(function (g) {
+          if (!asObj(g)) return;
+          var key = asStr(g.gate, 'G?');
+          if (!grouped[key]) {
+            grouped[key] = [];
+            gateOrder.push(key);
+          }
+          grouped[key].push(g);
+        });
+
+        var gateNames = {
+          G1: 'G1 · 线索池 → 初步验证（5 项）',
+          G2: 'G2 · 初步验证 → 深度验证（7 项）',
+          G3: 'G3 · 深度验证 → 可行动（5 项）'
+        };
+
+        return gateOrder.map(function (gk) {
+          var rows = grouped[gk].map(function (g) {
+            var delivered = g.status === 'delivered';
+            var judgeText = g.judged_by === 'manual' ? '人工确认' : '自动判定';
+            var ev = asObj(g.evidence);
+            var evHtml = '';
+            if (ev && asStr(ev.ref)) {
+              var href = safeUrl(ev.ref);
+              if (href) {
+                evHtml = '<div class="gate-ev">证据：<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
+                  escapeHtml(href) + ' ↗</a>' + (asStr(ev.captured_at) ? ' <span class="d-muted">(' + escapeHtml(ev.captured_at) + ')</span>' : '') + '</div>';
+              } else {
+                evHtml = '<div class="gate-ev d-muted mono">凭证：' + escapeHtml(ev.ref) +
+                  (asStr(ev.captured_at) ? ' · ' + escapeHtml(ev.captured_at) : '') + '</div>';
+              }
+            }
+            var confirmHtml = '';
+            if (asStr(g.confirmed_by)) {
+              confirmHtml = '<div class="gate-note">确认人：' + escapeHtml(g.confirmed_by) +
+                (asStr(g.confirmed_at) ? ' · ' + escapeHtml(g.confirmed_at) : '') + '</div>';
+            }
+
+            return '<li class="gate-item ' + (delivered ? 'delivered' : 'missing') + '">' +
+              '<span class="gate-mark" aria-label="' + (delivered ? '已交付' : '缺项') + '">' + (delivered ? '✓' : '○') + '</span>' +
+              '<div class="gate-content">' +
+                '<div class="gate-label-row">' +
+                  '<span class="gate-label"><span class="mono" style="margin-right:6px;">' + escapeHtml(asStr(g.item_id)) + '</span>' +
+                    escapeHtml(asStr(g.label)) + '</span>' +
+                  '<span class="gate-judge">' + judgeText + '</span>' +
+                '</div>' +
+                (asStr(g.note) ? '<div class="gate-note">' + escapeHtml(g.note) + '</div>' : '') +
+                evHtml +
+                confirmHtml +
+              '</div>' +
+            '</li>';
+          }).join('');
+
+          return (showAll ? '<div class="gate-group-title">' + escapeHtml(gateNames[gk] || gk) + '</div>' : '') +
+            '<ul class="gate-list">' + rows + '</ul>';
+        }).join('');
+      }
+
+      function renderDrawerContent(card) {
+        var headerEl = document.getElementById('drawer-header');
+        var bodyEl = document.getElementById('drawer-body');
+        if (!card) {
+          headerEl.innerHTML = '<div class="drawer-header-top"><span>未找到卡片</span>' +
+            '<button type="button" class="drawer-close" id="drawer-close-btn">关闭 ✕</button></div>';
+          bodyEl.innerHTML = '<div class="empty-state">未在当前快照或本地收藏中找到该卡片标识。</div>';
+          return;
+        }
+
+        var saved = isBookmarked(card.entity_key);
+        var gp = getGateProgress(card);
+        var cred = getCredibilityInfo(card);
+        var tier = getEvidenceTierLabel(card);
+        var di = asObj(card.desire_insight);
+        var redline = di && di.ethical_red_line_flag ? asStr(di.ethical_red_line_warning) : '';
+        var pickRank = asNum(card.pick_rank);
+
+        headerEl.innerHTML =
+          '<div class="drawer-header-top">' +
+            '<span>' + escapeHtml(card.card_type_label) + ' · <span class="mono">' + escapeHtml(card.entity_key) + '</span></span>' +
+            '<button type="button" class="drawer-close" id="drawer-close-btn">关闭 ✕</button>' +
+          '</div>' +
+          '<h2 class="drawer-title" id="drawer-title">' + escapeHtml(card.title) + '</h2>' +
+          '<div class="meta-row" style="margin-bottom:0;">' +
+            (pickRank === 1 ? '<span class="rank-1-flag">#1 今日最值得看</span>' : '') +
+            (isUnverifiedStage(card) ? '<span class="unverified-box">未验证假设</span>' : '') +
+            renderStageLabelHtml(card, true) +
+            '<span class="sep">·</span><span>' + escapeHtml(tier) + '</span>' +
+            (cred.grade ? '<span class="sep">·</span><span>靠谱 <strong>' + escapeHtml(cred.grade) + ' 级</strong>' +
+              (cred.score !== null ? '（' + fmtNum(cred.score, 1) + '）' : '') + '</span>' : '') +
+          '</div>' +
+          '<div class="drawer-actions">' +
+            '<button type="button" class="btn-primary" id="copy-md-btn">复制 Markdown 选题包</button>' +
+            '<button type="button" class="bookmark-btn' + (saved ? ' saved' : '') + '" id="drawer-bookmark-btn">' +
+              (saved ? '★ 已收藏' : '☆ 收藏快照') + '</button>' +
+            '<button type="button" class="btn-outline" id="copy-link-btn">复制直达链接</button>' +
+          '</div>';
+
+        var sections = [];
+
+        // 1. Stage Progress Bar + History
+        var stageOrder = ['S0', 'S1', 'S2', 'S3'];
+        var currentIdx = stageOrder.indexOf(card.stage);
+        var stepperHtml = '<div class="stage-stepper">' +
+          stageOrder.map(function (stKey, idx) {
+            var sm = STAGE_META[stKey];
+            var cls = 'step-node';
+            if (currentIdx === idx) cls += ' current' + (stKey === 'S3' ? ' is-s3' : '');
+            else if (currentIdx > idx) cls += ' done';
+            else cls += ' future';
+            return '<div class="' + cls + '"><span class="step-code">' + sm.code + ' ' + sm.dots + '</span>' + sm.name + '</div>';
+          }).join('') + '</div>';
+
+        var historyHtml = '';
+        var shList = asArray(card.stage_history);
+        if (shList.length > 0) {
+          historyHtml = '<ul class="plain-list" style="margin-top:8px;">' +
+            shList.map(function (h) {
+              if (!asObj(h)) return '';
+              return '<li><span class="mono d-muted">' + escapeHtml(asStr(h.date)) + '</span> · ' +
+                escapeHtml(getStageMeta(h.stage).name) + '：' + escapeHtml(asStr(h.trigger)) + '</li>';
+            }).join('') + '</ul>';
+        }
+
+        var returnedHtml = '';
+        var ret = asObj(card.returned_info);
+        if (ret) {
+          returnedHtml = '<div class="redline-note">人工退回记录：' + escapeHtml(asStr(ret.note || JSON.stringify(ret))) + '</div>';
+        }
+
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head">' +
+              '<h3 class="d-section-title">阶段进度</h3>' +
+              '<span class="d-muted">' + (card.stage_since ? '进入日期 ' + escapeHtml(card.stage_since) : '') + '</span>' +
+            '</div>' +
+            stepperHtml +
+            (redline ? '<div class="redline-note">红线警示：' + escapeHtml(redline) + '</div>' : '') +
+            returnedHtml +
+            historyHtml +
+          '</div>'
+        );
+
+        // 2. Gate Checklist
+        var missingCount = asArray(card.next_gate_missing).length;
+        var gateSubtitle = card.stage === 'S3'
+          ? 'G1 / G2 / G3 全部关卡已通过'
+          : ((gp.current_gate || '下一关卡') + ' 已交付 ' + gp.delivered + '/' + gp.total + ' · 升级还差 ' + missingCount + ' 项');
+
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head">' +
+              '<h3 class="d-section-title">关卡交付清单（' + escapeHtml(gateSubtitle) + '）</h3>' +
+              '<div class="gate-filter">' +
+                '<button type="button" class="gate-filter-btn' + (state.gateViewMode === 'current' ? ' active' : '') + '" data-gate-mode="current">当前关卡</button>' +
+                '<button type="button" class="gate-filter-btn' + (state.gateViewMode === 'all' ? ' active' : '') + '" data-gate-mode="all">全部 G1–G3</button>' +
+              '</div>' +
+            '</div>' +
+            renderGateListHtml(card) +
+          '</div>'
+        );
+
+        // 3. Recommended Reason / Desire / Credibility (if present)
+        if (card.recommended_reason || di || cred.raw) {
+          var insightParts = [];
+          if (card.recommended_hook) {
+            insightParts.push('<div class="kv-row"><div class="kv-key">推荐切入钩子</div><div class="kv-val"><strong>' +
+              escapeHtml(card.recommended_hook) + '</strong></div></div>');
+          }
+          if (card.recommended_reason) {
+            insightParts.push('<div class="kv-row"><div class="kv-key">推荐理由</div><div class="kv-val">' +
+              escapeHtml(card.recommended_reason) + '</div></div>');
+          }
+          if (di) {
+            insightParts.push('<div class="kv-row"><div class="kv-key">受众心理驱动</div><div class="kv-val">' +
+              escapeHtml(asStr(di.summary) || getDesireSummaryLine(card)) +
+              (asStr(di.rationale) ? '<div class="d-muted" style="margin-top:4px;">' + escapeHtml(di.rationale) + '</div>' : '') +
+              '</div></div>');
+          }
+          if (cred.raw) {
+            insightParts.push('<div class="kv-row"><div class="kv-key">靠谱评级详情</div><div class="kv-val">' +
+              escapeHtml(asStr(cred.raw.grade_label)) +
+              (asStr(cred.raw.summary) ? '<div class="d-muted" style="margin-top:4px;">' + escapeHtml(cred.raw.summary) + '</div>' : '') +
+              '</div></div>');
+          }
+          sections.push(
+            '<div class="d-section">' +
+              '<div class="d-section-head"><h3 class="d-section-title">核心判断与心理驱动</h3></div>' +
+              '<div class="kv-list">' + insightParts.join('') + '</div>' +
+            '</div>'
+          );
+        }
+
+        // 4. Business Model (+ Closure checklist + Why opportunity / Aftermarket gap)
+        var bm = asObj(card.business_model);
+        var bmHtml = '';
+        if (bm) {
+          bmHtml += '<div class="kv-list">' +
+            '<div class="kv-row"><div class="kv-key">谁付钱</div><div class="kv-val">' + escapeHtml(asStr(bm.who_pays, '未生成')) + '</div></div>' +
+            '<div class="kv-row"><div class="kv-key">卖什么</div><div class="kv-val">' + escapeHtml(asStr(bm.what_to_sell, '未生成')) + '</div></div>' +
+            '<div class="kv-row"><div class="kv-key">定价假设</div><div class="kv-val">' + escapeHtml(asStr(bm.pricing_hypothesis, '未生成')) + '</div></div>' +
+            '</div>';
+        } else {
+          bmHtml += '<div class="d-not-generated">商业模式三要素（谁付钱/卖什么/定价假设）：未生成</div>';
+        }
+
+        var wo = asObj(card.why_opportunity);
+        if (wo) {
+          bmHtml += '<div class="kv-list" style="margin-top:10px;">' +
+            '<div class="kv-row"><div class="kv-key">成因模式与供需错配</div><div class="kv-val">' +
+              '<div><strong>' + escapeHtml(asStr(wo.causal_pattern)) + '</strong></div>' +
+              (asStr(wo.supply_demand_imbalance) ? '<div style="margin-top:4px;">' + escapeHtml(wo.supply_demand_imbalance) + '</div>' : '') +
+            '</div></div></div>';
+        }
+
+        if (card.card_kind === 'aftermarket' && (asStr(card.gap_judgment) || asNum(card.host_growth_strength) !== null)) {
+          bmHtml += '<div class="metrics-strip" style="margin-top:10px;">' +
+            '<div class="metric-box"><div class="metric-box-label">宿主增长强度</div><div class="metric-box-val">' + fmtNum(card.host_growth_strength, 1) + '</div></div>' +
+            '<div class="metric-box"><div class="metric-box-label">配件供给缺口</div><div class="metric-box-val">' + fmtNum(card.aftermarket_supply_gap, 2) + '</div></div>' +
+            '<div class="metric-box"><div class="metric-box-label">改款窗口系数</div><div class="metric-box-val">×' + fmtNum(card.refresh_window_multiplier, 2) + '</div></div>' +
+            '</div>' +
+            (asStr(card.gap_judgment) ? '<div class="d-muted">缺口判断：' + escapeHtml(card.gap_judgment) + '</div>' : '') +
+            (asArray(card.refresh_terms_detected).length > 0 ? '<div class="d-muted" style="margin-top:4px;">命中改款词：' +
+              escapeHtml(asArray(card.refresh_terms_detected).join(', ')) + '</div>' : '');
+        }
+
+        var blc = asObj(card.business_logic_checklist);
+        if (blc && asArray(blc.items).length > 0) {
+          bmHtml += '<div class="d-muted" style="margin-top:12px;font-weight:600;">商业模式闭环检查表（' +
+            escapeHtml(asStr(blc.degradation_label, (blc.answered_count || 0) + '/' + (blc.total_count || 0))) + '）</div>' +
+            '<div class="closure-grid">' +
+            blc.items.map(function (it) {
+              if (!asObj(it)) return '';
+              return '<div class="closure-cell">' +
+                '<div class="closure-head"><span>' + escapeHtml(asStr(it.label)) + '</span>' +
+                '<span class="closure-status">' + escapeHtml(asStr(it.status)) + '</span></div>' +
+                '<div class="d-muted">' + escapeHtml(asStr(it.detail)) + '</div>' +
+              '</div>';
+            }).join('') + '</div>';
+        }
+
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head"><h3 class="d-section-title">商业模式</h3></div>' +
+            bmHtml +
+          '</div>'
+        );
+
+        // 5. Critical Path
+        var cpList = asArray(card.critical_path);
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head"><h3 class="d-section-title">关键路径</h3></div>' +
+            (cpList.length > 0
+              ? '<ol class="plain-list">' + cpList.map(function (s) { return '<li>' + escapeHtml(asStr(s)) + '</li>'; }).join('') + '</ol>'
+              : '<div class="d-not-generated">关键路径：未生成</div>') +
+          '</div>'
+        );
+
+        // 6. Required Capabilities
+        var capList = asArray(card.required_capabilities);
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head"><h3 class="d-section-title">所需能力</h3></div>' +
+            (capList.length > 0
+              ? '<ul class="plain-list">' + capList.map(function (s) { return '<li>' + escapeHtml(asStr(s)) + '</li>'; }).join('') + '</ul>'
+              : '<div class="d-not-generated">所需能力：未生成</div>') +
+          '</div>'
+        );
+
+        // 7. ROI Estimate (+ Market size estimate if available)
+        var roi = asObj(card.roi_estimate);
+        var roiHtml = '';
+        if (roi) {
+          roiHtml += '<div class="kv-list">' +
+            (asStr(roi.cash_investment) ? '<div class="kv-row"><div class="kv-key">资金投入估算</div><div class="kv-val">' + escapeHtml(roi.cash_investment) + '</div></div>' : '') +
+            (asStr(roi.time_investment) ? '<div class="kv-row"><div class="kv-key">时间投入估算</div><div class="kv-val">' + escapeHtml(roi.time_investment) + '</div></div>' : '') +
+            (asStr(roi.breakeven_customers_or_orders) ? '<div class="kv-row"><div class="kv-key">回本客户 / 订单估算</div><div class="kv-val">' + escapeHtml(roi.breakeven_customers_or_orders) + '</div></div>' : '') +
+            (asStr(roi.note) ? '<div class="kv-row"><div class="kv-key">风险提示</div><div class="kv-val d-muted">' + escapeHtml(roi.note) + '</div></div>' : '') +
+            '</div>';
+        } else {
+          roiHtml += '<div class="d-not-generated">ROI 估算：未生成</div>';
+        }
+        var mse = asObj(card.market_size_estimate);
+        if (mse) {
+          roiHtml += '<details class="d-details"><summary>市场规模粗估（' + escapeHtml(asStr(mse.label, '粗略估算')) + '）</summary>' +
+            '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;">' +
+              (asStr(mse.tam_estimate) ? '<div><strong>TAM：</strong>' + escapeHtml(mse.tam_estimate) + '</div>' : '') +
+              (asStr(mse.sam_estimate) ? '<div><strong>SAM：</strong>' + escapeHtml(mse.sam_estimate) + '</div>' : '') +
+              (asStr(mse.data_gaps) ? '<div class="d-muted"><strong>数据缺口：</strong>' + escapeHtml(mse.data_gaps) + '</div>' : '') +
+            '</div></details>';
+        }
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head"><h3 class="d-section-title">ROI 估算</h3></div>' +
+            roiHtml +
+          '</div>'
+        );
+
+        // 8. Falsification Criteria
+        var falsList = asArray(card.falsification_criteria);
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head"><h3 class="d-section-title">证伪条件</h3></div>' +
+            (falsList.length > 0
+              ? '<ul class="plain-list">' + falsList.map(function (f) { return '<li>' + escapeHtml(asStr(f)) + '</li>'; }).join('') + '</ul>'
+              : '<div class="d-not-generated">证伪条件：未生成</div>') +
+          '</div>'
+        );
+
+        // 9. Evidence Chain
+        var evs = collectEvidenceItems(card);
+        var evSummaryHtml = '';
+        var etObj = asObj(card.evidence_tiers);
+        if (etObj) {
+          evSummaryHtml = '<div class="kv-list" style="margin-bottom:10px;">' +
+            '<div class="kv-row"><div class="kv-key">证据分层概览</div><div class="kv-val">' +
+              '<div>付费证据：' + (etObj.paid_evidence && etObj.paid_evidence.present ? '有' : '无') +
+                (etObj.paid_evidence && asStr(etObj.paid_evidence.detail) ? '（' + escapeHtml(etObj.paid_evidence.detail) + '）' : '') + '</div>' +
+              '<div>行为证据：' + (etObj.behavioral_evidence && etObj.behavioral_evidence.present ? '有' : '无') + '</div>' +
+              (asStr(etObj.confidence_level) ? '<div class="d-muted" style="margin-top:4px;">置信度：' + escapeHtml(etObj.confidence_level) + '</div>' : '') +
+            '</div></div></div>';
+        } else if (asObj(card.evidence_tier_breakdown)) {
+          var tb = card.evidence_tier_breakdown;
+          evSummaryHtml = '<div class="d-muted" style="margin-bottom:10px;">证据统计：付费 ' + (tb.paid_count || 0) +
+            ' 条 · 行为 ' + (tb.behavioral_count || 0) + ' 条 · 注意力 ' + (tb.attention_count || 0) + ' 条</div>';
+        }
+
+        var evItemsHtml = evs.length > 0
+          ? '<ul class="ev-list">' + evs.map(function (e) {
+              var titleHtml = e.url
+                ? '<a class="ev-title" href="' + escapeHtml(e.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(e.title) + ' ↗</a>'
+                : '<span class="ev-title">' + escapeHtml(e.title) + '</span>';
+              return '<li class="ev-item">' +
+                '<div class="ev-meta">' +
+                  (e.group ? '<span>' + escapeHtml(e.group) + '</span>' : '') +
+                  (e.platform ? '<span>' + escapeHtml(e.platform) + '</span>' : '') +
+                  (e.tier ? '<span>' + escapeHtml(e.tier) + '</span>' : '') +
+                '</div>' +
+                titleHtml +
+                (e.metrics ? '<div class="ev-metrics">' + escapeHtml(e.metrics) + '</div>' : '') +
+              '</li>';
+            }).join('') + '</ul>'
+          : '<div class="d-not-generated">证据链：未生成</div>';
+
+        var gateNotes = asArray(card.evidence_gate_notes);
+        var gateNotesHtml = gateNotes.length > 0
+          ? '<div class="d-muted" style="margin-top:8px;font-size:12px;">质检备注：' + escapeHtml(gateNotes.join('；')) + '</div>'
+          : '';
+
+        sections.push(
+          '<div class="d-section">' +
+            '<div class="d-section-head"><h3 class="d-section-title">证据链（' + evs.length + ' 条）</h3></div>' +
+            evSummaryHtml +
+            evItemsHtml +
+            gateNotesHtml +
+          '</div>'
+        );
+
+        // 10. Optional: Similar Success Cases, Video Hooks, Script Skeleton, Review Action
+        var ssc = asObj(card.similar_success_cases);
+        if (ssc && asArray(ssc.cases).length > 0) {
+          sections.push(
+            '<div class="d-section">' +
+              '<div class="d-section-head"><h3 class="d-section-title">同类成功案例参照</h3></div>' +
+              '<div class="kv-list">' +
+              ssc.cases.map(function (c) {
+                if (!asObj(c)) return '';
+                return '<div class="kv-row"><div class="kv-key">' + escapeHtml(asStr(c.name)) + '</div>' +
+                  '<div class="kv-val">' + escapeHtml(asStr(c.scale_evidence)) + '</div></div>';
+              }).join('') + '</div>' +
+            '</div>'
+          );
+        }
+
+        var hooks = asArray(card.video_hooks);
+        var script = asObj(card.script_skeleton_60s);
+        if (hooks.length > 0 || script) {
+          var contentHtml = '';
+          if (hooks.length > 0) {
+            contentHtml += '<div class="kv-list">' + hooks.map(function (h, i) {
+              if (!asObj(h)) return '';
+              return '<div class="hook-item"><div><div class="hook-angle">' + escapeHtml(asStr(h.angle, '角度 ' + (i + 1))) + '</div>' +
+                '<div>' + escapeHtml(asStr(h.title)) + '</div></div>' +
+                '<button type="button" class="btn-outline" data-copy-hook="' + i + '">复制</button></div>';
+            }).join('') + '</div>';
+          }
+          if (script) {
+            var scriptKeys = [
+              ['pain_opening', '痛点开场'],
+              ['signal_evidence', '信号证据'],
+              ['business_model', '商业模式'],
+              ['critical_path', '关键路径'],
+              ['risk_reminder', '风险提醒'],
+              ['follow_cta', '关注引导']
+            ];
+            contentHtml += '<details class="d-details"><summary>展开 60 秒口播脚本骨架</summary><div class="kv-list" style="margin-top:10px;">' +
+              scriptKeys.map(function (pair) {
+                var val = asStr(script[pair[0]]);
+                return val ? '<div class="kv-row"><div class="kv-key">' + pair[1] + '</div><div class="kv-val">' + escapeHtml(val) + '</div></div>' : '';
+              }).join('') + '</div></details>';
+          }
+          sections.push(
+            '<div class="d-section">' +
+              '<div class="d-section-head"><h3 class="d-section-title">选题与表达素材</h3></div>' +
+              contentHtml +
+            '</div>'
+          );
+        }
+
+        if (asStr(card.suggested_review_action)) {
+          sections.push(
+            '<div class="d-section">' +
+              '<div class="d-section-head"><h3 class="d-section-title">人工复核建议</h3></div>' +
+              '<div class="kv-row"><div class="kv-val">' + escapeHtml(card.suggested_review_action) + '</div></div>' +
+            '</div>'
+          );
+        }
+
+        // Decision log if present
+        var dlog = asArray(card.decision_log);
+        if (dlog.length > 0) {
+          sections.push(
+            '<div class="d-section">' +
+              '<div class="d-section-head"><h3 class="d-section-title">人工审核留痕</h3></div>' +
+              '<ul class="plain-list">' + dlog.map(function (d) {
+                if (!asObj(d)) return '';
+                return '<li>' + escapeHtml(asStr(d.decided_at) + ' · ' + asStr(d.operator) + ' · ' + asStr(d.action) + '：' + asStr(d.note)) + '</li>';
+              }).join('') + '</ul>' +
+            '</div>'
+          );
+        }
+
+        bodyEl.innerHTML = sections.join('');
+      }
+
+      function openDrawer(entityKey, skipUrlUpdate) {
+        var card = getCardForView(entityKey);
+        if (!card) return;
+        state.activeCardKey = entityKey;
+        state.gateViewMode = 'current';
+        renderDrawerContent(card);
+
+        document.getElementById('drawer-backdrop').classList.add('open');
+        document.getElementById('detail-drawer').classList.add('open');
+        document.body.classList.add('drawer-open');
+        document.getElementById('drawer-body').scrollTop = 0;
+
+        if (!skipUrlUpdate && window.history && window.history.replaceState) {
+          var url = new URL(window.location.href);
+          url.searchParams.set('card', entityKey);
+          window.history.replaceState(null, '', url.toString());
+        }
+      }
+
+      function closeDrawer() {
+        state.activeCardKey = null;
+        document.getElementById('drawer-backdrop').classList.remove('open');
+        document.getElementById('detail-drawer').classList.remove('open');
+        document.body.classList.remove('drawer-open');
+
+        if (window.history && window.history.replaceState) {
+          var url = new URL(window.location.href);
+          url.searchParams.delete('card');
+          window.history.replaceState(null, '', url.toString());
+        }
+      }
+
+      // ---------- Clipboard & Toast ----------
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || '已复制');
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || '已复制');
+        } catch (e) {
+          showToast('复制失败，请手动复制');
+        }
+      }
+
+      // ---------- Event Delegation ----------
+      function bindEvents() {
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+
+          // Health toggle
+          if (target.closest && target.closest('#health-toggle-btn')) {
+            state.healthOpen = !state.healthOpen;
+            renderChrome();
+            return;
+          }
+
+          // Pending toggle
+          if (target.closest && target.closest('#pending-toggle-btn')) {
+            state.pendingOpen = !state.pendingOpen;
+            renderChrome();
+            return;
+          }
+
+          // Pending item open
+          var openBtn = target.closest && target.closest('[data-open-card]');
+          if (openBtn) {
+            openDrawer(openBtn.getAttribute('data-open-card'));
+            return;
+          }
+
+          // Funnel stage click
+          var funnelBtn = target.closest && target.closest('[data-funnel-stage]');
+          if (funnelBtn) {
+            state.activeTab = funnelBtn.getAttribute('data-funnel-stage');
+            renderChrome();
+            renderTabs();
+            renderMainList();
+            var listSection = document.getElementById('main-list');
+            if (listSection && listSection.scrollIntoView) {
+              listSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            return;
+          }
+
+          // Stage tab click
+          var tabBtn = target.closest && target.closest('[data-tab]');
+          if (tabBtn) {
+            state.activeTab = tabBtn.getAttribute('data-tab');
+            renderChrome();
+            renderTabs();
+            renderMainList();
+            return;
+          }
+
+          // Bookmark button inside card
+          var bmBtn = target.closest && target.closest('[data-bookmark-key]');
+          if (bmBtn) {
+            e.stopPropagation();
+            toggleBookmark(bmBtn.getAttribute('data-bookmark-key'));
+            return;
+          }
+
+          // Export bookmarks JSON
+          if (target.closest && target.closest('#export-bm-json-btn')) {
+            exportBookmarksJson();
+            return;
+          }
+
+          // Copy bookmark links
+          if (target.closest && target.closest('#copy-bm-links-btn')) {
+            copyBookmarksLinks();
+            return;
+          }
+
+          // Drawer controls
+          if (target.closest && target.closest('#drawer-close-btn')) {
+            closeDrawer();
+            return;
+          }
+
+          if (target.closest && target.closest('#drawer-bookmark-btn')) {
+            if (state.activeCardKey) toggleBookmark(state.activeCardKey);
+            return;
+          }
+
+          if (target.closest && target.closest('#copy-md-btn')) {
+            var card = getCardForView(state.activeCardKey);
+            if (card) copyText(buildMarkdownPack(card), '已复制 Markdown 选题包（含合规声明）');
+            return;
+          }
+
+          if (target.closest && target.closest('#copy-link-btn')) {
+            if (state.activeCardKey) {
+              var u = new URL(window.location.href);
+              u.searchParams.set('card', state.activeCardKey);
+              copyText(u.toString(), '已复制卡片直达链接');
+            }
+            return;
+          }
+
+          // Gate mode switch inside drawer
+          var gateBtn = target.closest && target.closest('[data-gate-mode]');
+          if (gateBtn) {
+            state.gateViewMode = gateBtn.getAttribute('data-gate-mode');
+            renderDrawerContent(getCardForView(state.activeCardKey));
+            return;
+          }
+
+          // Copy individual video hook
+          var hookBtn = target.closest && target.closest('[data-copy-hook]');
+          if (hookBtn) {
+            var c = getCardForView(state.activeCardKey);
+            var idx = Number(hookBtn.getAttribute('data-copy-hook'));
+            var hooks = asArray(c && c.video_hooks);
+            if (hooks[idx] && asStr(hooks[idx].title)) {
+              copyText(hooks[idx].title, '已复制该条视频钩子');
+            }
+            return;
+          }
+
+          // Card click -> open drawer (ignore anchor clicks)
+          if (target.closest && target.closest('a')) return;
+          var cardEl = target.closest && target.closest('[data-card-key]');
+          if (cardEl) {
+            openDrawer(cardEl.getAttribute('data-card-key'));
+          }
+        });
+
+        document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+        document.getElementById('sort-select').addEventListener('change', function (e) {
+          state.sortBy = e.target.value;
+          renderMainList();
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && state.activeCardKey) {
+            closeDrawer();
+          }
+        });
+      }
+
+      // ---------- Init & Data Loading ----------
+      function renderLoadError(err) {
+        var box = document.getElementById('load-error');
+        box.style.display = 'block';
+        box.innerHTML = '<div class="empty-state" style="border-color:var(--error);color:var(--error);">' +
+          '<div><strong>数据加载失败</strong>：' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>' +
+          '<div class="d-muted" style="margin-top:8px;">请确认 data/latest.json 存在且为有效 JSON，并通过 HTTP 静态服务器访问本页面。</div>' +
+          '<button type="button" class="btn-outline" style="margin-top:12px;" id="retry-load-btn">重新加载</button>' +
+          '</div>';
+        document.getElementById('top3-section').style.display = 'none';
+        document.getElementById('main-list').style.display = 'none';
+        var retry = document.getElementById('retry-load-btn');
+        if (retry) retry.addEventListener('click', loadData);
+      }
+
+      function loadData() {
+        document.getElementById('load-error').style.display = 'none';
+        document.getElementById('top3-section').style.display = '';
+        document.getElementById('main-list').style.display = '';
+
+        return fetch(DATA_URL, { cache: 'no-cache' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            normalizeData(data);
+            renderAllListsAndTabs();
+
+            // Check ?card=entity_key deep link
+            var params = new URLSearchParams(window.location.search);
+            var targetCard = params.get('card');
+            if (targetCard && getCardForView(targetCard)) {
+              openDrawer(targetCard, true);
+            }
+          })
+          .catch(function (err) {
+            renderLoadError(err);
+          });
+      }
+
+      // Expose test hook for automated verification without polluting normal UX
+      window.__OPPORTUNITY_RADAR__ = {
+        state: state,
+        normalizeData: normalizeData,
+        buildMarkdownPack: buildMarkdownPack,
+        openDrawer: openDrawer,
+        closeDrawer: closeDrawer,
+        toggleBookmark: toggleBookmark,
+        compareCards: compareCards,
+        getFunnelCounts: getFunnelCounts,
+        getTabCounts: getTabCounts
+      };
+
+      state.bookmarks = loadBookmarks();
+      bindEvents();
+      loadData();
+    })();
+  </script>
+</body>
+</html>
